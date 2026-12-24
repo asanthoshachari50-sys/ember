@@ -14,9 +14,10 @@ import inc.`fun`.joyride.AccessGuide
 import inc.`fun`.joyride.R
 
 /** A non-interactive example. The caption below it also describes the entire path. */
-internal class GalaxyGuideView @JvmOverloads constructor(
-    context: Context, guide: AccessGuide = AccessGuide.current()
+internal class AccessGuideView @JvmOverloads constructor(
+    context: Context, val guide: AccessGuide = AccessGuide.current()
 ) : View(context) {
+    private val stock = guide == AccessGuide.ANDROID
     private val recent = guide == AccessGuide.GALAXY_RECENT
     private val shortcuts = recent || guide == AccessGuide.GALAXY_16
     private val fullBleed = guide == AccessGuide.GALAXY_13 || guide == AccessGuide.GALAXY_14
@@ -52,7 +53,12 @@ internal class GalaxyGuideView @JvmOverloads constructor(
     private val card = if (night) 0xff18181b.toInt() else 0xfffdfcff.toInt()
     private val text = if (night) Color.WHITE else 0xff010103.toInt()
     private val secondary = if (night) 0xffb5b5ba.toInt() else 0xff66666c.toInt()
-    private val blue = if (night) 0xff78b6ff.toInt() else 0xff1263dc.toInt()
+    private val accent = when {
+        stock && night -> context.getColor(R.color.ember_orange)
+        stock -> 0xffb04500.toInt()
+        night -> 0xff78b6ff.toInt()
+        else -> 0xff1263dc.toInt()
+    }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val icon = requireNotNull(context.getDrawable(R.mipmap.ic_launcher))
     private val service = context.getString(R.string.controls_name)
@@ -61,9 +67,10 @@ internal class GalaxyGuideView @JvmOverloads constructor(
     private val info = context.getString(R.string.galaxy_app_info)
     private val allow = context.getString(R.string.galaxy_allow_restricted)
     private val warningOnly = context.getString(R.string.galaxy_warning_only)
-    // Two conditional App info frames, then the three Accessibility frames.
-    private val animation = ValueAnimator.ofFloat(0f, 5f).apply {
-        duration = 10_000L
+    // Show App info on every device. Only Samsung needs the extra Installed apps steps.
+    private val frameCount = if (stock) 2 else 5
+    private val animation = ValueAnimator.ofFloat(0f, frameCount.toFloat()).apply {
+        duration = frameCount * 2_000L
         interpolator = LinearInterpolator()
         repeatCount = ValueAnimator.INFINITE
         addUpdateListener { invalidate() }
@@ -92,15 +99,19 @@ internal class GalaxyGuideView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val progress = if (animation.isRunning) animation.animatedValue as Float else 2.55f
+        val progress = when {
+            animation.isRunning -> animation.animatedValue as Float
+            stock -> 1.55f
+            else -> 2.55f
+        }
         drawFrame(canvas, progress)
     }
 
     internal fun drawFrame(canvas: Canvas, progress: Float) = canvas.withSave {
-        val w = this@GalaxyGuideView.width
-        val h = this@GalaxyGuideView.height
+        val w = this@AccessGuideView.width
+        val h = this@AccessGuideView.height
         val scale = minOf(w / 360f, h / 276f, context.dp(400) / 360f)
-        val frame = progress.toInt().coerceIn(0, 4)
+        val frame = progress.toInt().coerceIn(0, frameCount - 1)
         val phase = progress - frame
         val appInfo = frame < 2
         val step = if (appInfo) frame else frame - 2
@@ -116,7 +127,7 @@ internal class GalaxyGuideView @JvmOverloads constructor(
         val caption = 0xffb5b5ba.toInt()
         label(if (appInfo) warningOnly else heading, 26f, 264f, 13f, caption)
         for (i in 0 until steps) {
-            paint.color = if (i == step) 0xff78b6ff.toInt() else caption
+            paint.color = if (i == step) context.getColor(R.color.ember_link) else caption
             drawCircle(334f - (steps - 1 - i) * 15f, 264f, 3f, paint)
         }
     }
@@ -148,7 +159,7 @@ internal class GalaxyGuideView @JvmOverloads constructor(
             divider(titleX, split)
             withSave { translate(iconX, center); icons.installed(this) }
             label(installed, titleX, center - 8f)
-            label(count, titleX, center + 12f, 13f, blue)
+            label(count, titleX, center + 12f, 13f, accent)
             group(bottom + 20f, bottom + 20f + row)
             val last = bottom + 20f + row / 2
             withSave { translate(iconX, last); icons.about(this) }
@@ -189,17 +200,13 @@ internal class GalaxyGuideView @JvmOverloads constructor(
 
     private fun Canvas.drawInfo(step: Int, phase: Float) {
         header(info, menu = step == 0)
-        icon.setBounds(26, 76, 52, 102)
-        icon.draw(this)
-        label(app, 68f, 81f)
-        label(installedStatus, 68f, 101f, 13f, secondary)
-        if (shortcuts) {
-            label(privacy, 26f, 139f, 13f, secondary, bold = true)
-            group(152f, 257f)
-            label(notifications, 26f, 179f)
-            divider(26f, 205f)
-            label(permissions, 26f, 230f)
-        }
+        if (stock) {
+            icon.setBounds(143, 86, 217, 160)
+            icon.draw(this)
+            paint.textSize = 20f
+            paint.typeface = Typeface.DEFAULT_BOLD
+            label(app, 180f - paint.measureText(app) / 2f, 189f, 20f, bold = true)
+        } else drawGalaxyInfo()
         if (step == 0) {
             highlight(308f, 6f, 344f, 42f, 326f, 24f, phase)
         } else {
@@ -211,6 +218,20 @@ internal class GalaxyGuideView @JvmOverloads constructor(
             box(left, 2f, 346f, 46f, 22f, if (night) 0xff353539.toInt() else Color.WHITE)
             label(allow, left + 14f, 24f, size)
             highlight(left, 2f, 346f, 46f, 328f, 24f, phase)
+        }
+    }
+
+    private fun Canvas.drawGalaxyInfo() {
+        icon.setBounds(26, 76, 52, 102)
+        icon.draw(this)
+        label(app, 68f, 81f)
+        label(installedStatus, 68f, 101f, 13f, secondary)
+        if (shortcuts) {
+            label(privacy, 26f, 139f, 13f, secondary, bold = true)
+            group(152f, 257f)
+            label(notifications, 26f, 179f)
+            divider(26f, 205f)
+            label(permissions, 26f, 230f)
         }
     }
 
@@ -265,7 +286,7 @@ internal class GalaxyGuideView @JvmOverloads constructor(
     private fun Canvas.highlight(l: Float, t: Float, r: Float, b: Float, cx: Float, cy: Float, phase: Float) {
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f
-        box(l, t, r, b, if (r - l > 280f) 13f else 21f, blue)
+        box(l, t, r, b, if (r - l > 280f) 13f else 21f, accent)
         val pulse = ((phase - .36f) / .6f).coerceIn(0f, 1f)
         paint.alpha = ((1 - pulse) * 220).toInt()
         drawCircle(cx, cy, 8f + pulse * 12f, paint)

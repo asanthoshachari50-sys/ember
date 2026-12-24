@@ -1,6 +1,6 @@
 # Screen video performance
 
-Version 0.1.1 targets up to 30 FPS at 540 pixels wide. Static screens can produce far fewer frames. WebRTC adjusts to link capacity with a 1.5 Mbps video target ceiling and prioritizes stable screen dimensions so command coordinates remain usable.
+The original benchmark targets up to 30 FPS at 540 pixels wide. Static screens can produce far fewer frames. WebRTC adjusts to link capacity with a 1.5 Mbps video target ceiling and prioritizes stable screen dimensions so command coordinates remain usable.
 
 To repeat the scrolling benchmark on a dedicated test phone, set `ANDROID_SERIAL` first. The debug app and test package are separate from the signed app.
 
@@ -12,7 +12,7 @@ adb shell am instrument -w -e class inc.fun.joyride.skydive.LoopbackTest -e moti
 adb logcat -d -s SkyMotion:I
 ```
 
-The test renders a 540 × 1212 scrolling list at 60 FPS into a local WebRTC texture. Each requested rate gets two seconds of warmup and six seconds of measurement. The receiver samples a frame number every fourth frame to measure elapsed time from drawing through decode. Video payload rates exclude protocol overhead. Results on a stock Pixel 10a with the final sender settings were as follows.
+The test renders a 540 × 1212 scrolling list at 60 FPS into a local WebRTC texture. Each requested rate gets two seconds of warmup and six seconds of measurement. The receiver samples a frame number every fourth frame to measure elapsed time from drawing through decode. Video payload rates exclude protocol overhead. The numbers below are historical results from the upstream project on a stock Pixel 10a.
 
 | FPS limit | Decoded FPS | 95th percentile frame gap | Median frame age | Video Mbps |
 | --- | --- | --- | --- | --- |

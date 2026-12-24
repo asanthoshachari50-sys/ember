@@ -1,12 +1,17 @@
 # Ember releases
 
+## 1.1.0
+
+- Tap **Try saying** to cycle through voice examples without sharing your screen.
+- See elapsed sharing time when you return to Ember, including after muting or rotating your phone.
+- Find the version, developer credit and offline licenses in **About Ember**.
+- Use the new home screen with an orange Start button and a red Stop button.
+- Follow a native setup guide that uses the installed Ember icon and respects reduced motion.
+- Add the home screen widget from the menu whenever you want. The automatic prompt is gone.
+- Review sharing details during a session, and get clearer instructions if Android declines a permission.
+
 ## 1.0.0
 
-- Install Ember alongside Joyride with separate settings, sign-in and controls.
-- Start with an orange bubble. A red Stop button appears during sharing.
-- Mute or unmute from the home screen while connecting or during a call.
-- Review how screen sharing and app control work before starting.
-- Reach the Next button sooner during setup and see when a start request is pending.
-- Keep new messages visible when they arrive as an earlier message fades.
-
-Ember builds on [Joyride 0.1.27](docs/upstream/CHANGELOG.md). The images and release notes in `docs/upstream` document the original project.
+- Introduced orange controls, a matching launcher icon and message bubbles.
+- Added one-tap microphone controls and an explanation of screen sharing.
+- Shortened setup and kept new messages visible during fade transitions.

@@ -2,7 +2,6 @@ package inc.`fun`.joyride
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -17,15 +16,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import android.widget.Button
+import android.widget.Chronometer
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ListView
 import android.widget.TextView
-import android.widget.VideoView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import inc.`fun`.joyride.art.HomeView
-import inc.`fun`.joyride.art.GalaxyGuideView
+import inc.`fun`.joyride.art.AccessGuideView
 import inc.`fun`.joyride.art.SetupView
 import inc.`fun`.joyride.art.WelcomeView
 import inc.`fun`.joyride.art.dp
@@ -51,7 +50,7 @@ class SetupTest {
         } finally {
             if (account.getString("session", null) == "test-only") account.edit().remove("session").commit()
             val editor = setup.edit()
-            for (key in listOf("welcomed", "finished", "widget_offer")) {
+            for (key in listOf("welcomed", "finished")) {
                 editor.remove(key)
                 (saved[key] as? Boolean)?.let { editor.putBoolean(key, it) }
             }
@@ -79,7 +78,7 @@ class SetupTest {
         fail("Never saw $text")
     }
 
-    @Test fun bottomButtonsAndCaptionBaselinesMatchAcrossPages() {
+    @Test fun setupButtonsAndHomeShortcutStayAboveTheBottomInset() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val width = context.dp(412)
             val height = context.dp(860)
@@ -88,9 +87,7 @@ class SetupTest {
                     View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
                 layout(0, 0, width, height)
                 val view = descendants().filterIsInstance<TextView>().single { it.text.toString() == label }
-                val lastBaseline = view.baseline + view.layout.getLineBaseline(view.lineCount - 1) -
-                    view.layout.getLineBaseline(0)
-                return Rect(0, lastBaseline, view.width, view.height).also { offsetDescendantRectToMyCoords(view, it) }
+                return Rect(0, 0, view.width, view.height).also { offsetDescendantRectToMyCoords(view, it) }
             }
             val welcome = WelcomeView(context, false) {}
             val signIn = SetupView(context, false, {}, {}, {}).apply { show("ChatGPT", "", "Sign in with ChatGPT") }
@@ -100,8 +97,9 @@ class SetupTest {
             assertEquals(height - context.dp(24), next.bottom)
             assertEquals(next, signIn.footer("Sign in with ChatGPT"))
             assertEquals(next, access.footer("Skip for now"))
-            assertEquals(welcome.footer("Drag the orange dot to open the package").top,
-                home.footer(context.getString(R.string.home_credit)).top)
+            val shortcut = home.footer(context.getString(R.string.sharing_title))
+            assertTrue(height - shortcut.bottom in context.dp(16)..context.dp(26))
+            assertTrue(shortcut.height() >= context.dp(48))
         }
     }
 
@@ -118,56 +116,70 @@ class SetupTest {
                     assertTrue(button.performClick())
                 }
                 fun help(retry: Boolean) = view.showAccessHelp(retry, { taps.add("info") }, { taps.add("guide") }, profile)
-                view.show("I can use any app you ask me to", "", "Enable app access", canSkip = true)
-                assertTrue(view.descendants().none { it is GalaxyGuideView || it is VideoView })
+                view.show("Let Ember tap and scroll", "", "Enable app access", canSkip = true)
+                assertTrue(view.descendants().none { it is AccessGuideView })
                 press("Skip for now")
                 press("Enable app access")
                 help(false)
-                val animation = view.descendants().filterIsInstance<GalaxyGuideView>().single()
+                val animation = view.descendants().filterIsInstance<AccessGuideView>().single()
                 help(false)
-                assertSame(animation, view.descendants().filterIsInstance<GalaxyGuideView>().single())
-                assertTrue(view.descendants().none { it is VideoView })
+                assertSame(animation, view.descendants().filterIsInstance<AccessGuideView>().single())
+                assertEquals(profile, animation.guide)
                 press("Open Accessibility")
                 press("Open App info")
                 help(true)
-                assertTrue(view.descendants().none { it is GalaxyGuideView || it is VideoView })
+                assertTrue(view.descendants().none { it is AccessGuideView })
                 assertTrue(view.descendants().filterIsInstance<TextView>().any { "Scroll to Installed apps" in it.text })
                 press("Open Accessibility")
                 press("Still blocked?")
                 help(false)
                 press("Open App info")
-                assertEquals(1, view.descendants().count { it is GalaxyGuideView })
+                assertEquals(1, view.descendants().count { it is AccessGuideView })
                 assertEquals(listOf("skip", "access", "access", "info", "access", "guide", "info"), taps)
             }
         }
     }
 
-    @Test fun stockGuideStillUsesVideoOnlyForRestrictedSettings() {
+    @Test fun stockGuideUsesTheEmberIllustrationOnlyForRestrictedSettings() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val view = SetupView(context, true, {}, {}, {})
-            assertTrue(view.descendants().none { it is GalaxyGuideView || it is VideoView })
+            assertTrue(view.descendants().none { it is AccessGuideView })
             view.showAccessHelp(false, {}, {})
-            assertEquals(1, view.descendants().count { it is VideoView })
+            val illustration = view.descendants().filterIsInstance<AccessGuideView>().single()
+            assertEquals(AccessGuide.ANDROID, illustration.guide)
+            view.showAccessHelp(false, {}, {})
+            assertSame(illustration, view.descendants().filterIsInstance<AccessGuideView>().single())
             view.showAccessHelp(true, {}, {})
-            assertTrue(view.descendants().none { it is VideoView })
+            assertTrue(view.descendants().none { it is AccessGuideView })
         }
     }
 
-    @Test fun homeCreditsTheDeveloperAndLinksToUpstream() {
+    @Test fun examplesCycleLocallyAndStayOutOfTheLiveSession() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            var opened: Intent? = null
-            val host = object : ContextWrapper(context) {
-                override fun startActivity(intent: Intent) { opened = intent }
+            val home = HomeView(context, { fail("Started a session") }, {}, { fail("Opened a dialog") })
+            val labels = home.descendants().filterIsInstance<TextView>().toList()
+            val examples = context.resources.getStringArray(R.array.voice_examples)
+            val row = labels.single { it.text == examples.first() }.parent as View
+            home.show(false, false, "")
+            assertTrue(labels.none { it.urls.isNotEmpty() })
+            for (phrase in examples) {
+                assertTrue(labels.any { it.text == phrase })
+                assertTrue(row.performClick())
             }
-            val credit = HomeView(host, {}, {}, {}).descendants().filterIsInstance<TextView>()
-                .single { it.text.toString() == "Developed by A Srinivas Achari\nBased on Joyride · Independent of OpenAI" }
-            val text = credit.text as Spanned
-            val link = credit.urls.single()
-            assertEquals("Joyride", text.toString().substring(text.getSpanStart(link), text.getSpanEnd(link)))
-            assertTrue(credit.movementMethod is LinkMovementMethod)
-            link.onClick(credit)
-            assertEquals(Intent.ACTION_VIEW, opened?.action)
-            assertEquals("https://github.com/fundotinc/joyride", opened?.dataString)
+            assertTrue(labels.any { it.text == examples.first() })
+            val clock = labels.filterIsInstance<Chronometer>().single()
+            val start = SystemClock.elapsedRealtime() - 8000L
+            home.show(true, false, "Listening", startedAt = start)
+            assertEquals(View.GONE, row.visibility)
+            assertEquals(View.VISIBLE, clock.visibility)
+            assertEquals(start, clock.base)
+            home.show(true, false, "Microphone muted", startedAt = start)
+            assertEquals(start, clock.base)
+            home.show(false, false, "Sharing stopped")
+            assertEquals(View.GONE, clock.visibility)
+            assertEquals(View.GONE, row.visibility)
+            home.show(false, false, "")
+            assertEquals(View.VISIBLE, row.visibility)
         }
     }
 
@@ -196,11 +208,11 @@ class SetupTest {
     @Test fun openingThePackageSurvivesRecreationAndRequiresSignIn() = withSetup(false, false) {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { a ->
-                val pouch = a.controls().single { it.contentDescription == "Open the foil pouch to meet Joy" }
+                val pouch = a.controls().single { it.contentDescription == "Open the foil pouch to meet Ember" }
                 assertTrue(pouch.performClick())
             }
             scenario.recreate()
-            scenario.awaitText("Hi, I'm Joy.")
+            scenario.awaitText("Hi, I’m Ember.")
             val sentence = "Ask me to open an app, scroll a page or point something out."
             scenario.awaitText(sentence)
             scenario.onActivity { a ->
@@ -212,8 +224,8 @@ class SetupTest {
                 // The sign-in page enters immediately instead of waiting for another GL animation.
                 assertTrue(a.button("Sign in with ChatGPT").isShown)
             }
-            scenario.awaitText("I'm powered by ChatGPT")
-            scenario.awaitText("While in use, Ember shares microphone and screen input with ChatGPT.")
+            scenario.awaitText("Connect to ChatGPT")
+            scenario.awaitText("During a session, Ember shares your screen and microphone with OpenAI.")
             scenario.awaitText("Sign in with ChatGPT")
             scenario.onActivity { a ->
                 val signIn = a.controls().filterIsInstance<SetupView>().single()
@@ -241,8 +253,7 @@ class SetupTest {
                 assertTrue(context.getString(R.string.switch_account) in texts)
                 assertTrue("How sharing works" in texts)
                 assertFalse("Back to home" in texts)
-                assertTrue(home.descendants().none { it is Button && it.text == "Start" && it.parent is View &&
-                    (it.parent as View).visibility == View.VISIBLE })
+                assertTrue(home.descendants().none { it is Button && it.text == "Start" && it.isShown })
             }
             checkHome()
             scenario.recreate()
@@ -254,10 +265,10 @@ class SetupTest {
     @Test fun skipPersistsAndStartCanRecoverAccess() = withSetup(true, true) {
         assumeFalse(SkydiveWindows.instance != null)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.awaitText("I can use any app you ask me to")
+            scenario.awaitText("Let Ember tap and scroll")
             scenario.awaitText(context.getString(R.string.enable_controls, context.getString(R.string.controls_name)))
             scenario.onActivity { a ->
-                assertTrue(a.controls().none { it is GalaxyGuideView || it is VideoView })
+                assertTrue(a.controls().none { it is AccessGuideView })
                 assertTrue(a.button("Enable app access").isEnabled)
                 a.button("Skip for now").performClick()
             }
@@ -293,7 +304,7 @@ class SetupTest {
                         .flatMap { it.descendants() }.filterIsInstance<ListView>().single { it.isShown }
                     val labels = (0 until list.count).map { (list.getItemAtPosition(it) as MenuItem).title }
                     assertEquals(listOf("Add Widget to Home", "Add to Quick Settings", "Replay setup",
-                        "Switch account or workspace", "Sign out"), labels)
+                        "Switch account or workspace", "About Ember", "Sign out"), labels)
                     val anchor = a.controls().single { it.contentDescription == "More options" }
                     val buttonPosition = IntArray(2).also(anchor::getLocationOnScreen)
                     val menuPosition = IntArray(2).also(list::getLocationOnScreen)
@@ -308,18 +319,6 @@ class SetupTest {
         }
     }
 
-    @Test fun widgetOfferAppearsAtMostOnceAndSkipsExistingWidgets() = withSetup(true, true, true) {
-        setup.edit().remove("widget_offer").commit()
-        val manager = AppWidgetManager.getInstance(context)
-        val provider = android.content.ComponentName(context, StartWidget::class.java)
-        assertFalse(StartWidget.takeOffer(context, setup))
-        StartWidget.sessionCompleted(context)
-        assertEquals(manager.isRequestPinAppWidgetSupported && manager.getAppWidgetIds(provider).isEmpty(),
-            StartWidget.takeOffer(context, setup))
-        StartWidget.sessionCompleted(context)
-        assertFalse(StartWidget.takeOffer(context, setup))
-    }
-
     @Test fun quickSettingsTileIsDiscoverableAndSystemProtected() {
         val query = Intent(TileService.ACTION_QS_TILE).setPackage(context.packageName)
         val service = context.packageManager.queryIntentServices(query, PackageManager.GET_META_DATA).single().serviceInfo
@@ -332,7 +331,7 @@ class SetupTest {
         assertTrue(start.isImmutable)
     }
 
-    @Test fun liveWidgetIsInvisibleAndInertUntilJoyReturns() {
+    @Test fun liveWidgetIsInvisibleAndInertUntilTheSessionEnds() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             val idle = StartWidget.views(context, live = false)
             val live = StartWidget.views(context, live = true)
@@ -359,7 +358,7 @@ class SetupTest {
             .single { it.provider.packageName == context.packageName }
         assertEquals(context.getString(R.string.app_name), context.applicationInfo.loadLabel(context.packageManager).toString())
         assertEquals("Start Ember", provider.loadLabel(context.packageManager))
-        assertEquals("Start a voice session with Joy.", provider.loadDescription(context).toString())
+        assertEquals("Start a voice session with Ember.", provider.loadDescription(context).toString())
         assertEquals(1, provider.targetCellWidth)
         assertEquals(1, provider.targetCellHeight)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->

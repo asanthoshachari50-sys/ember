@@ -1,0 +1,1 @@
+Tap Try saying to browse voice examples before you start. During a session, see how long you’ve been sharing and mute your microphone in one tap. Find the version, developer and license notices in About Ember.

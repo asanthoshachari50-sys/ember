@@ -43,7 +43,7 @@ final class SkyView extends KineticView {
         setRenderMode(RENDERMODE_WHEN_DIRTY);
         if (scene == Scene.WELCOME) {
             setFocusable(true);
-            setContentDescription(context.getString(R.string.meet_joy));
+            setContentDescription(context.getString(R.string.open_ember));
             setOnClickListener(v -> {
                 synchronized (motion) {
                     if (motion.opening()) return;

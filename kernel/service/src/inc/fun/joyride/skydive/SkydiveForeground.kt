@@ -29,7 +29,7 @@ class SkydiveForeground : android.app.Service() {
     private val transport get() = timing.getJSONObject("transport")
     val handshake get() = transport.getInt("skydiveHandshakeMs")
     private val deadline = Runnable { end("Connection timed out") }
-    private val start = SystemClock.elapsedRealtime()
+    internal val startedAt = SystemClock.elapsedRealtime()
     private lateinit var ax: SkydiveWindows
     private lateinit var screen: Rect
     private var controls: SkydiveOverlays? = null
@@ -96,7 +96,7 @@ class SkydiveForeground : android.app.Service() {
         controls?.connected(voice)
         if (voice) microphone?.connect() else MainActivity.update(getString(R.string.working))
         observe()
-        Log.i("Ember", "Connected in ${SystemClock.elapsedRealtime()-start} ms")
+        Log.i("Ember", "Connected in ${SystemClock.elapsedRealtime()-startedAt} ms")
     }
 
     internal fun setMicrophoneMuted(value: Boolean) {
@@ -150,7 +150,7 @@ class SkydiveForeground : android.app.Service() {
             inSecond = 0
         }
         peak = maxOf(peak, ++inSecond)
-        if (++count == 1) Log.i("Ember", "First picture ${w}x$h in ${SystemClock.elapsedRealtime()-start} ms")
+        if (++count == 1) Log.i("Ember", "First picture ${w}x$h in ${SystemClock.elapsedRealtime()-startedAt} ms")
         return true
     }
 
@@ -203,7 +203,6 @@ class SkydiveForeground : android.app.Service() {
         }
         if (!pillShown) controls?.close()
         StartWidget.refresh(this)
-        if (reason == null && count > 0) StartWidget.sessionCompleted(this)
         if (accessDenied) {
             MainActivity.skydiveDenied()
             // We sent the user home for startup. Don't interrupt another app

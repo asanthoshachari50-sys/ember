@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with installation, setup, or a Ember session.
+description: Report a problem with installation, setup, or an Ember session.
 body:
   - type: markdown
     attributes:
@@ -24,7 +24,7 @@ body:
     attributes:
       label: Ember version
       description: If installation failed, use the version on the download page.
-      placeholder: "1.0.0"
+      placeholder: "1.1.0"
     validations:
       required: true
   - type: textarea
@@ -34,7 +34,7 @@ body:
       description: |
         Tell us what you did, what you expected, and what happened. Include the exact error message if you saw one.
 
-        This report is public. Leave out sign-in links, codes, and personal details. Check screenshots before attaching them.
+        Leave out sign-in links, codes, and personal details. Check screenshots before attaching them.
       placeholder: I tapped Start and approved screen sharing. Ember returned to the home screen and showed “Session declined or interrupted.”
     validations:
       required: true

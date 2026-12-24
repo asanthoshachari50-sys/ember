@@ -7,19 +7,36 @@
     <string name="controls_wait">Connecting to Ember Controls…</string>
     <string name="controls_timeout">Ember Controls didn’t connect. Tap Start to try again.</string>
     <string name="controls_hint">Tap %1$s.\nBlocked? Return to Ember.</string>
-    <string name="home_credit">Developed by A Srinivas Achari\nBased on <a href="https://github.com/fundotinc/joyride">Joyride</a> · Independent of OpenAI</string>
+    <string name="brand" translatable="false">Ember</string>
+    <string name="about">About Ember</string>
+    <string name="about_detail">Version %1$s\nDeveloped by A Srinivas Achari\n\nEmber is independent of OpenAI.</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="sign_in_title">Connect to ChatGPT</string>
+    <string name="controls_title">Let Ember tap and scroll</string>
+    <string name="try_saying">Try saying</string>
+    <string name="next_example">Show another example</string>
+    <string-array name="voice_examples">
+        <item>“Open my calendar”</item>
+        <item>“Find the search button”</item>
+        <item>“Scroll down a little”</item>
+        <item>“Show me my next alarm”</item>
+    </string-array>
+    <string name="sharing_elapsed" formatted="false">Sharing screen  ·  %s</string>
+    <string name="sharing_elapsed_large" formatted="false">Sharing screen\n%s</string>
     <string name="sharing_title">How sharing works</string>
-    <string name="sharing_detail">After you approve screen sharing, Ember shares your screen and microphone with OpenAI. With Accessibility enabled, Joy can tap, scroll and type for you.\n\nMuting pauses the microphone. Screen sharing and app control stay on.\n\nTap Stop or lock your phone to end the session. Sessions end automatically after 10 minutes.</string>
+    <string name="sharing_detail">After you approve screen sharing, Ember shares your screen and microphone with OpenAI. With Accessibility enabled, Ember can tap, scroll and type for you.\n\nMuting pauses the microphone. Screen sharing and app control stay on.\n\nTap Stop or lock your phone to end the session. Sessions end automatically after 10 minutes.</string>
     <string name="starting">Starting…</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <string name="microphone_required">Ember needs microphone access for voice sessions. You can change this in Android Settings under Apps → Ember → Permissions.</string>
+    <string name="sharing_unavailable">Android couldn’t start screen sharing. Return to Ember and try again.</string>
     <string name="sharing_cancelled">Screen sharing canceled. Tap Start to try again.</string>
     <string name="open_package">Drag the orange dot to open the package</string>
     <string name="more_options">More options</string>
     <string name="replay_setup">Replay setup</string>
     <string name="sign_out">Sign out</string>
     <string name="widget_name">Start Ember</string>
-    <string name="widget_description">Start a voice session with Joy.</string>
+    <string name="widget_description">Start a voice session with Ember.</string>
     <string name="add_widget">Add Widget to Home</string>
     <string name="add_tile">Add to Quick Settings</string>
     <string name="tile_active">Active</string>
@@ -37,10 +54,10 @@
     <string name="voice_greeting">How can I help?</string>
     <string name="working">Working</string>
     <string name="access">During a session, Ember reads the focused window, taps, swipes and edits text on your behalf. Screen sharing starts separately. Return to Ember and tap Stop to end control.</string>
-    <string name="meet_joy">Open the foil pouch to meet Joy</string>
-    <string name="greeting">"Hi, I'm Joy."</string>
-    <string name="sharing_notice">While in use, Ember shares microphone and screen input with ChatGPT.</string>
-    <string name="enable_controls">Turn on %1$s to let Joy use any apps you have installed.</string>
+    <string name="open_ember">Open the foil pouch to meet Ember</string>
+    <string name="greeting">"Hi, I’m Ember."</string>
+    <string name="sharing_notice">During a session, Ember shares your screen and microphone with OpenAI.</string>
+    <string name="enable_controls">Turn on %1$s in Accessibility to let Ember read the screen and interact with apps during a session.</string>
     <string name="access_help_title">Did Android block Ember?</string>
     <string name="access_help">In App info, tap ⋮ and choose\n<b>Allow restricted settings</b>.</string>
     <string name="open_app_info">Open App info</string>

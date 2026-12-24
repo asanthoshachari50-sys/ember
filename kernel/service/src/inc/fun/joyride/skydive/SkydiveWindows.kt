@@ -12,25 +12,35 @@ import android.view.accessibility.*
 import android.view.inputmethod.EditorInfo
 import inc.`fun`.joyride.MainActivity
 import inc.`fun`.joyride.StartWidget
+import java.lang.ref.WeakReference
 
 class SkydiveWindows : AccessibilityService() {
     companion object {
-        var instance: SkydiveWindows? = null
-            private set
+        // Android owns the bound service. Never retain it or its overlay after disconnect.
+        private var bound: WeakReference<SkydiveWindows>? = null
+        val instance: SkydiveWindows? get() = bound?.get()
     }
     override fun onServiceConnected() {
-        instance = this
-        // Restore Joy if Android killed the previous process before the session could end.
+        bound = WeakReference(this)
+        // Restore the widget if Android killed the process during a session.
         StartWidget.refresh(this)
         MainActivity.update()
     }
-    override fun onUnbind(intent: Intent): Boolean {
+    private fun disconnect() {
         dismissEndAlert()
         binding = null
-        instance = null
+        if (instance !== this) return
+        bound = null
         SkydiveForeground.active?.end()
         MainActivity.update()
+    }
+    override fun onUnbind(intent: Intent): Boolean {
+        disconnect()
         return super.onUnbind(intent)
+    }
+    override fun onDestroy() {
+        disconnect()
+        super.onDestroy()
     }
     override fun onInterrupt() { SkydiveForeground.active?.end() }
     override fun onAccessibilityEvent(event: AccessibilityEvent) {

@@ -17,20 +17,20 @@ import java.io.File
 import java.util.Locale
 
 class GalaxyGuideTest {
-    @Test fun onlyTheHelpVideoCanReplaceJoy() {
+    @Test fun settingsGuideReplacesThePointerOnlyDuringHelp() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            for (profile in AccessGuide.entries.filter { it != AccessGuide.ANDROID }) {
+            for (profile in AccessGuide.entries) {
                 val page = SetupView(instrumentation.targetContext, true, {}, {}, {})
-                fun hasJoy() = page.allViews.any { it is SkyView || it.javaClass == ImageView::class.java }
+                fun hasPointer() = page.allViews.any { it is SkyView || it.javaClass == ImageView::class.java }
                 fun help(retry: Boolean) = page.showAccessHelp(retry, {}, {}, profile)
-                assertTrue(hasJoy())
+                assertTrue(hasPointer())
                 help(false)
-                assertFalse(hasJoy())
-                assertEquals(1, page.allViews.count { it is GalaxyGuideView })
+                assertFalse(hasPointer())
+                assertEquals(1, page.allViews.count { it is AccessGuideView })
                 help(true)
-                assertTrue(hasJoy())
-                assertFalse(page.allViews.any { it is GalaxyGuideView })
+                assertTrue(hasPointer())
+                assertFalse(page.allViews.any { it is AccessGuideView })
             }
         }
     }
@@ -46,7 +46,7 @@ class GalaxyGuideTest {
             val host = app.createConfigurationContext(config)
             for (sdk in 33..37) {
                 val guide = AccessGuide.select("samsung", "samsung", sdk)
-                val view = GalaxyGuideView(host, guide)
+                val view = AccessGuideView(host, guide)
                 view.layout(0, 0, 1080, 828)
                 val image = Bitmap.createBitmap(1080, 828, Bitmap.Config.ARGB_8888)
                 view.drawFrame(Canvas(image), 2.55f)
@@ -111,7 +111,7 @@ class GalaxyGuideTest {
                         setLocale(locale)
                         uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or mode
                     }
-                    val view = GalaxyGuideView(app.createConfigurationContext(config), AccessGuide.GALAXY_RECENT)
+                    val view = AccessGuideView(app.createConfigurationContext(config), AccessGuide.GALAXY_RECENT)
                     view.layout(0, 0, 680, 520)
                     val frames = mutableListOf<Bitmap>()
                     for (step in 0..4) {

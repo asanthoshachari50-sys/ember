@@ -1,48 +1,39 @@
-# <img src="docs/icon.svg" width="40" height="40" align="absmiddle" alt=""> Ember
+![Ember by A Srinivas Achari. Design preview of the orange Start button, voice examples and live sharing timer.](docs/ember.png)
 
-Voice control for Android, developed by **A Srinivas Achari** from [Joyride](https://github.com/fundotinc/joyride). Ask Joy to open an app, scroll a page, or point out a button.
+# Ember
 
-![Design preview of the orange Start button and greeting](docs/ember.png)
+Open your calendar, scroll a page or find a button by asking out loud. Ember uses ChatGPT to help you navigate Android. An on-screen pointer shows where Ember is working.
 
-## Start a session
+**Android 13+** · **32-bit and 64-bit ARM** · **Kotlin and Java** · [What's new](CHANGELOG.md) · [Android screens](docs/screens/README.md)
 
-Ember requires an **ARM phone running Android 13 or later** and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Eligibility depends on your plan and region.
+## Get started
 
-1. Open Ember, drag the orange dot across the foil pouch, and choose **Next**.
-2. Sign in with ChatGPT in your browser.
-3. Choose **Enable app access** and review the Android Accessibility prompt for **Ember Controls**. On Samsung Galaxy, look under **Installed apps**.
-4. Tap the orange **Start** button. Review the microphone and screen-sharing prompts before continuing.
+You need a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
 
-During a session, your screen and microphone audio are shared with OpenAI. Accessibility lets Joy read the focused window, tap, scroll, and type for you. Avoid opening sensitive information while sharing.
+1. [Build and install the APK](docs/development.md#build-the-app). For a debug build, look for **Ember Dev**.
+2. Drag the orange dot across the pouch, tap **Next** and sign in with ChatGPT.
+3. Tap **Enable app access**. Review the Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)**. On Samsung phones, look under **Installed apps**.
+4. Tap **Start** and review the microphone and screen-sharing prompts. Once connected, try saying “Open my calendar.”
 
-**Mute microphone** pauses audio while screen sharing and control continue. To end both, return to Ember and tap **Stop**, use the notification, or lock your phone. Sessions end automatically after ten minutes.
+## In the app
 
-## Shortcuts
+| To | Use |
+| --- | --- |
+| Browse voice examples | Tap **Try saying**. Examples stay on your phone and never start a session. |
+| Start from your home screen | Open **•••** and choose **Add Widget to Home**. |
+| Start or stop from Quick Settings | Choose **••• → Add to Quick Settings**, then use the Ember tile. |
+| Check sharing time | Return to Ember during a session to see the elapsed time. |
+| Pause voice input | Tap **Mute microphone**. Screen sharing and control continue. |
+| End sharing and control | Tap the red **Stop** button, use the notification or lock your phone. |
 
-- Tap **How sharing works** on the home screen to review permissions.
-- Tap **•••** or hold **Start** to add a widget or Quick Settings tile.
-- During a voice session, mute or unmute directly on the home screen. The same option is in **•••**.
+## Privacy
 
-## Build and test
+During a session, Ember shares your screen and microphone audio with OpenAI. Accessibility lets Ember read the focused window, tap, scroll and type on your behalf. Avoid opening sensitive information while sharing. Sessions end automatically after ten minutes.
 
-Use JDK 21, Android SDK Platform 37, Android Build Tools 37.0.0, and Node.js 24 or later. Set `JAVA_HOME` and `ANDROID_HOME` to your local installations.
+Tap **How sharing works** before starting, or find it under **•••** during a session. You can turn off Ember Controls in Android Accessibility settings at any time.
 
-```sh
-./gradlew assembleDebug
-./gradlew testDebugUnitTest lintRelease
-node --test tests/*.test.mjs
-```
+## Project
 
-Install `app/build/outputs/apk/debug/app-debug.apk` on a compatible device. The debug app is **Ember Dev** with **Ember Controls (Dev)**. The release package is `dev.srinivasachari.ember` and the debug package adds `.debug`. Both can be installed alongside Joyride.
+Developed by **A Srinivas Achari**. Ember is independent of OpenAI.
 
-With a test phone connected, set `ANDROID_SERIAL` and run `./gradlew connectedDebugAndroidTest`. The [device benchmark](docs/benchmark.md) works without a ChatGPT account.
-
-## Sign a release
-
-Keep signing files outside this repository. Set `EMBER_KEY_DIR` (default `~/.local/share/ember`) to a folder containing a PKCS#12 keystore named `release.p12` with alias `ember` and a private, one-line `password` file. Use the same signing key for future updates.
-
-Run `./scripts/release.sh` to test, shrink, sign and verify the APK. It writes `ember.apk` and `ember.apk.sha256` to `app/build/outputs/apk/release/`.
-
-## Credits
-
-Ember is an independent fork of Joyride by [fun.inc](https://fun.inc/). It is independent of OpenAI. See the [MIT license](LICENSE), the [original setup artwork license](app/src/main/assets/licenses/nos-setup.txt), and the [changelog](CHANGELOG.md).
+[Build and test](docs/development.md) · [Device benchmark](docs/benchmark.md) · [Credits and licenses](NOTICE.md) · [MIT license](LICENSE)

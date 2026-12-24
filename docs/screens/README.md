@@ -1,10 +1,20 @@
 # Ember on Android
 
-These images come from Ember’s Android views rendered by Robolectric with the static artwork. The timer and microphone use simulated session states. On phones with OpenGL ES 3, Ember animates the pointer.
+[Get started](../../README.md#get-started) · [Messages](#agent-messages) · [Setup help](../help.md)
 
-| Ready | Microphone muted | Compact phone at 200% text size |
-| :---: | :---: | :---: |
-| ![An orange Start button with the voice example “Open my calendar”](idle.png) | ![A red Stop button, elapsed sharing time and highlighted Unmute microphone action](muted.png) | ![Large text on a 320 × 540 dp screen with the timer on a separate line](compact-live-2.0.png) |
+![Ember design preview with the orange Start button and the red Stop button during a session](../ember.png)
+
+## Home screen
+
+The design preview above shows the orange **Start** button and the red **Stop** button. During a session, the timer shows how long you’ve been sharing. Muting the microphone leaves the timer running.
+
+<p align="center">
+  <a href="idle.png"><img src="idle.png" width="218" alt="Ready to start with the example “Open my calendar”"></a>
+  <a href="muted.png"><img src="muted.png" width="218" alt="Microphone muted with elapsed sharing time and the Unmute microphone button"></a>
+  <a href="compact-live-2.0.png"><img src="compact-live-2.0.png" width="258" alt="A compact phone at 200% text size with the timer on a separate line"></a>
+</p>
+
+These Android views show Ember ready to start, a muted session and a compact phone at 200% text size. Robolectric renders them with static artwork and simulated session states. On phones with OpenGL ES 3, Ember animates the pointer.
 
 ## Agent messages
 

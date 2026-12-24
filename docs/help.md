@@ -1,0 +1,35 @@
+# Ember setup help
+
+[Get started](../README.md#get-started) · [See the app](screens/README.md) · [Sharing and privacy](../README.md#privacy)
+
+## Installation and sign-in
+
+**I installed the APK. Where is Ember?**
+
+Look for **Ember Dev** if you followed the [debug build instructions](development.md#build-the-app). If Android rejected an update, check that you built it with the same signing key as the installed copy.
+
+**My account doesn’t have Skydive access.**
+
+Ember needs a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region. If you have access through another account, tap **Switch account or workspace**.
+
+## Phone controls
+
+**I can’t find Ember in Accessibility.**
+
+Open Android **Settings → Accessibility**. On Samsung phones, look under **Installed apps**. Choose **Ember Controls** for Ember or **Ember Controls (Dev)** for Ember Dev. Review what the service can do before enabling it. If Ember says the service didn’t connect, return to Ember and tap **Start** again.
+
+**My voice isn’t getting through.**
+
+If Ember shows **Microphone muted**, tap **Unmute microphone**. If Android denied microphone access, review **Settings → Apps → Ember → Permissions → Microphone**. For a debug build, select **Ember Dev** instead.
+
+**The orange messages are hard to read.**
+
+Open **••• → Agent text size → Extra large**. You can do this during a session. Ember remembers your choice on this phone. [See an example message](screens/README.md#agent-messages).
+
+**I muted the microphone. Why is the timer still running?**
+
+Muting pauses audio input while screen sharing and app control continue. Tap **Stop**, use the notification or lock your phone to end the session. Check that Android’s screen-sharing indicator disappears.
+
+## Report a problem
+
+Open **••• → About Ember** to find the app version. Include that version, your phone model, Android version and the steps that led to the problem in a [bug report](https://github.com/asanthoshachari50-sys/ember/issues/new?template=01-bug.yml). Leave out sign-in links, codes and private information. Check any screenshots before you attach them.

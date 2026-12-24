@@ -1,42 +1,56 @@
-![Ember by Amarambedu Santhosh. Design preview of the orange Start button, voice examples and live sharing timer.](docs/ember.png)
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/cover-mobile.png">
+    <img src="docs/cover.png" width="100%" alt="Ember · Voice control for Android. Developed by Amarambedu Santhosh.">
+  </picture>
+</p>
 
-# Ember
+<p align="center">
+  <a href="#get-started"><strong>Get started</strong></a> ·
+  <a href="docs/screens/README.md">Screens</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="CHANGELOG.md">v1.2.0</a>
+</p>
 
-Open your calendar, scroll a page or find a button by asking out loud. Ember uses ChatGPT to help you navigate Android. An on-screen pointer shows where Ember is working.
+# About Ember
 
-**Android 13+** · **32-bit and 64-bit ARM** · **Kotlin and Java** · [What's new](CHANGELOG.md) · [Android screens](docs/screens/README.md)
+Ember lets you control Android by talking to ChatGPT. Say **“Open my calendar”** or **“Find the search button”** and follow the pointer as Ember opens apps, taps, scrolls and types for you.
+
+Orange [status messages](docs/screens/README.md#agent-messages) sit at the top center of your screen without blocking taps or swipes.
 
 ## Get started
 
-You need a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
+You’ll need a phone running **Android 13 or later** on a 32-bit or 64-bit ARM processor and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
 
-1. [Build and install the APK](docs/development.md#build-the-app). For a debug build, look for **Ember Dev**.
+1. [Build and install the APK](docs/development.md#build-the-app). The debug build appears as **Ember Dev**.
 2. Drag the orange dot across the pouch, tap **Next** and sign in with ChatGPT.
-3. Tap **Enable app access**. Review the Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)**. On Samsung phones, look under **Installed apps**.
-4. Tap **Start** and review the microphone and screen-sharing prompts. Once connected, try saying “Open my calendar.”
+3. Tap **Enable app access**. Review the Android Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)**.
+4. Tap **Start** and review the microphone and screen-sharing prompts. When you see **Listening**, try saying **“Show me my next alarm.”**
 
-## In the app
-
-When the agent sends a status update, an [orange message](docs/screens/README.md#agent-messages) appears at the top center of the screen. It sits below the status bar and leaves taps and swipes available to the app underneath.
-
-| To | Use |
-| --- | --- |
-| Change the agent’s text size | Open **••• → Agent text size**. Choose Standard, Large (default) or Extra large. |
-| Browse voice examples | Tap **Try saying**. Examples stay on your phone and never start a session. |
-| Start from your home screen | Open **•••** and choose **Add Widget to Home**. |
-| Start or stop from Quick Settings | Choose **••• → Add to Quick Settings**, then use the Ember tile. |
-| Check sharing time | Return to Ember during a session to see the elapsed time. |
-| Pause voice input | Tap **Mute microphone**. Screen sharing and control continue. |
-| End sharing and control | Tap the red **Stop** button, use the notification or lock your phone. |
+You can also tap **Try saying** to browse examples on your phone without starting a session.
 
 ## Privacy
 
-During a session, Ember shares your screen and microphone audio with OpenAI. Accessibility lets Ember read the focused window, tap, scroll and type on your behalf. Avoid opening sensitive information while sharing. Sessions end automatically after ten minutes.
+During a session, Ember shares your screen and microphone audio with OpenAI. Android Accessibility lets Ember read the focused window and interact with apps. Keep sensitive information off screen.
 
-Tap **How sharing works** before starting, or find it under **•••** during a session. You can turn off Ember Controls in Android Accessibility settings at any time.
+- **Mute microphone** pauses audio input. Screen sharing and app control continue.
+- **Stop** ends sharing and control. You can also stop from the notification or lock your phone.
+- **Sessions end after 10 minutes.** Return to Ember to check the elapsed time.
+
+Tap **How sharing works** before starting or open it from **•••** during a session. You can turn off Ember Controls at any time in Android Accessibility settings.
+
+## Make it yours
+
+| In the ••• menu | What you can do |
+| --- | --- |
+| **Agent text size** | Choose Standard, Large (default) or Extra large. Active messages resize immediately. |
+| **Add Widget to Home** | Start a voice session from your home screen. |
+| **Add to Quick Settings** | Use the Ember tile to start or stop a session. |
+
+[Setup help](docs/help.md) · [Report a bug](https://github.com/asanthoshachari50-sys/ember/issues/new?template=01-bug.yml) · [Suggest a feature](https://github.com/asanthoshachari50-sys/ember/issues/new?template=02-feature.yml)
 
 ## Project
 
-Developed by **Amarambedu Santhosh**. Ember is independent of OpenAI.
+Developed by **Amarambedu Santhosh**. Ember is based on [Joyride](NOTICE.md) and is independent of OpenAI.
 
-[Build and test](docs/development.md) · [Device benchmark](docs/benchmark.md) · [Credits and licenses](NOTICE.md) · [MIT license](LICENSE)
+[Build and test](docs/development.md) · [Device benchmark](docs/benchmark.md) · [Credits](NOTICE.md) · [MIT license](LICENSE)

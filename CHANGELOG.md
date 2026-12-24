@@ -1,5 +1,13 @@
 # Ember releases
 
+## 1.2.0
+
+- Agent messages appear at the top center in larger, semibold type. Adjust the size from **••• → Agent text size** before or during a session.
+- Messages appear immediately. Repeated updates extend reading time without laying out the same text again.
+- Longer messages stay visible for up to 12 seconds by default. Ember respects Android’s extended reading time setting.
+- The banner adjusts to camera cutouts and rotation. Screen annotations and timeout messages also use larger text.
+- Updated the developer credit to Amarambedu Santhosh.
+
 ## 1.1.0
 
 - Tap **Try saying** to cycle through voice examples without sharing your screen.

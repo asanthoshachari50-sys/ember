@@ -1,5 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
-// Modified for Ember by A Srinivas Achari.
+// Modified for Ember by Amarambedu Santhosh.
 // SPDX-License-Identifier: Apache-2.0
 package inc.fun.joyride.art;
 

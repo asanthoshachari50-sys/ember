@@ -2,6 +2,11 @@ package inc.`fun`.joyride.skydive
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.SharedPreferences
+import android.content.res.Configuration
+import android.graphics.Typeface
+import android.graphics.text.LineBreaker
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
@@ -10,6 +15,7 @@ import android.text.style.CharacterStyle
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.animation.LinearInterpolator
+import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -22,15 +28,25 @@ import kotlin.math.roundToInt
 internal class SkydiveAnnouncement(context: Context, private val durationMs: Long,
     private val besideCursor: Boolean = false) : LinearLayout(context) {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+    private val settings = if (besideCursor) null else context.getSharedPreferences("setup", Context.MODE_PRIVATE)
+    private val sizeChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == AGENT_TEXT_SIZE || key == null) updateTextSize()
+    }
     private val words = TextView(context).apply {
         maxLines = 5
         ellipsize = TextUtils.TruncateAt.END
-        textSize = SkydiveBubble.TEXT_SIZE
-        typeface = SkydiveBubble.typeface
+        if (besideCursor) {
+            typeface = SkydiveBubble.typeface
+        } else {
+            typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+            gravity = Gravity.CENTER
+            breakStrategy = LineBreaker.BREAK_STRATEGY_SIMPLE
+            hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
+        }
         setTextColor(SkydiveBubble.ink)
         includeFontPadding = false
     }
-    private val bubble = SkydiveBubble(resources.displayMetrics.density, words.paint)
+    private lateinit var bubble: SkydiveBubble
     private var dots: ValueAnimator? = null
 
     // Change only the paint of the existing glyphs. Their advances and baseline stay fixed.
@@ -67,8 +83,7 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
     init {
         visibility = INVISIBLE
         gravity = Gravity.CENTER_VERTICAL
-        background = bubble
-        words.setLineSpacing(bubble.lineGap.toFloat(), 1f)
+        updateTextSize()
         if (!besideCursor) addView(ImageView(context).apply {
             setImageResource(R.drawable.cursor)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -78,35 +93,67 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
         })
     }
 
+    private fun updateTextSize() {
+        words.textSize = settings?.agentTextSize?.sp?.toFloat() ?: SkydiveBubble.TEXT_SIZE
+        bubble = SkydiveBubble(resources.displayMetrics.density, words.paint)
+        background = bubble
+        words.setLineSpacing(bubble.lineGap.toFloat(), 1f)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        settings?.registerOnSharedPreferenceChangeListener(sizeChanged)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateTextSize()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Keep a readable line length in landscape and on tablets.
+        val width = if (!besideCursor && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST)
+            MeasureSpec.makeMeasureSpec(minOf(MeasureSpec.getSize(widthMeasureSpec), dp(560)), MeasureSpec.AT_MOST)
+        else widthMeasureSpec
+        super.onMeasure(width, heightMeasureSpec)
+    }
+
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
         bubble.fit(words.lineCount, height)
     }
 
     fun show(value: String, persistent: Boolean = false): Boolean {
-        if (!isAttachedToWindow || value.isBlank() || value.length > 8192) return false
+        if (!isAttachedToWindow || value.length > 8192) return false
+        val message = value.trim()
+        if (message.isEmpty()) return false
         // A new message can arrive while its predecessor is fading out.
         if (fading) {
             animate().cancel()
             fading = false
             alpha = 1f
         }
-        dots?.cancel()
-        dots = null
-        if (besideCursor && persistent && value.endsWith("...") && ValueAnimator.areAnimatorsEnabled()) {
-            showConnecting(value)
-        } else words.text = value.trim()
-        removeCallbacks(expiry)
-        if (visibility != VISIBLE) {
-            visibility = VISIBLE
-            if (!besideCursor) {
-                alpha = 0f
-                translationY = -dp(8).toFloat()
-                animate().alpha(1f).translationY(0f).setDuration(100).start()
-            }
+        // A repeated status renews the reading interval without laying out the overlay again.
+        if (besideCursor || !TextUtils.equals(words.text, message)) {
+            dots?.cancel()
+            dots = null
+            if (besideCursor && persistent && message.endsWith("...") && ValueAnimator.areAnimatorsEnabled()) {
+                showConnecting(message)
+            } else words.text = message
         }
-        if (!persistent) postDelayed(expiry, durationMs)
+        if (visibility != VISIBLE) visibility = VISIBLE
+        removeCallbacks(expiry)
+        if (!persistent) {
+            val timeout = if (besideCursor) durationMs else readingTime(message.length)
+            postDelayed(expiry, timeout)
+        }
         return true
+    }
+
+    private fun readingTime(length: Int): Long {
+        val base = maxOf(durationMs, minOf(12_000L, length * 70L))
+        val manager = context.getSystemService(AccessibilityManager::class.java) ?: return base
+        return manager.getRecommendedTimeoutMillis(base.toInt(), AccessibilityManager.FLAG_CONTENT_TEXT).toLong()
     }
 
     fun fadeOut() {
@@ -129,6 +176,7 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
     }
 
     override fun onDetachedFromWindow() {
+        settings?.unregisterOnSharedPreferenceChangeListener(sizeChanged)
         dismiss()
         super.onDetachedFromWindow()
     }

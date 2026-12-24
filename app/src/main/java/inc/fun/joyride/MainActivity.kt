@@ -18,6 +18,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.*
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.animation.DecelerateInterpolator
@@ -29,6 +32,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.browser.auth.AuthTabIntent
 import androidx.browser.customtabs.CustomTabsClient
 import inc.`fun`.joyride.art.*
+import inc.`fun`.joyride.skydive.AgentTextSize
+import inc.`fun`.joyride.skydive.agentTextSize
 import inc.`fun`.joyride.skydive.SkydiveForeground
 import inc.`fun`.joyride.skydive.SkydiveWindows
 import kotlinx.coroutines.*
@@ -238,6 +243,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun chooseAgentTextSize() {
+        val sizes = AgentTextSize.entries
+        val labels = sizes.map { size ->
+            SpannableString(getString(size.label)).apply {
+                setSpan(RelativeSizeSpan(size.sp / 18f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }.toTypedArray()
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.agent_text_size)
+            .setSingleChoiceItems(labels, sizes.indexOf(setup.agentTextSize)) { picker, index ->
+                setup.agentTextSize = sizes[index]
+                picker.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun aboutEmber() {
         val version = packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0)).versionName
         dialog = AlertDialog.Builder(this)
@@ -417,6 +439,10 @@ class MainActivity : ComponentActivity() {
     private fun options(anchor: View) {
         if (pendingStart || signing || popup != null) return
         val options = PopupMenu(this, anchor, Gravity.END, 0, R.style.InstantPopupMenu)
+        options.menu.add(R.string.agent_text_size).setOnMenuItemClickListener {
+            chooseAgentTextSize()
+            true
+        }
         val session = SkydiveForeground.active
         if (session != null) {
             session.muted?.let { muted ->

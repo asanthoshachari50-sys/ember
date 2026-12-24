@@ -7,6 +7,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.View
 import org.json.JSONObject
 import kotlin.math.ceil
@@ -129,7 +130,8 @@ internal class SkydiveInk @JvmOverloads constructor(
 
     private fun caption(text: String, x: Float, y: Float, tint: Int, size: Float): Pair<InkMarks.Box, (Canvas) -> Unit> {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = size.coerceIn(15*d, 32*d)
+            val minimum = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18f, resources.displayMetrics)
+            textSize = size.coerceIn(minimum, maxOf(minimum, 32*d))
             typeface = SkydiveBubble.typeface
             color = tint
         }

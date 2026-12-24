@@ -24,7 +24,7 @@ node --test tests/*.test.mjs
 ./gradlew lintRelease
 ```
 
-The local tests include Robolectric checks of the home screen, microphone controls and timer. The first run downloads the Android test runtime. To inspect the rendered fallback views, set `EMBER_TEST_SCREENSHOTS` to an absolute output directory and run `./gradlew testDebugUnitTest --tests "*HomeScreenTest" --rerun-tasks`.
+The local tests include Robolectric checks of the home screen, microphone controls, timer and agent messages. The first run downloads the Android test runtime. To inspect the rendered fallback views, set `EMBER_TEST_SCREENSHOTS` to an absolute output directory and run `./gradlew testDebugUnitTest --tests "*HomeScreenTest" --tests "*AgentBannerTest" --rerun-tasks`.
 
 For device tests, use a dedicated ARM phone running Android 13 or later. Set `ANDROID_SERIAL` if multiple devices are connected.
 

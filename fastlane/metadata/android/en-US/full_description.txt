@@ -2,4 +2,4 @@ Ask Ember to open an app, scroll a page or point out a button. Start a voice ses
 
 Ember uses Android Accessibility to read screen content, tap, scroll and type on your behalf. During a session, your screen and microphone audio are shared with OpenAI. Tap Stop to end sharing. Sessions end automatically after 10 minutes.
 
-Requires a 32-bit or 64-bit ARM device running Android 13 or later and a ChatGPT account with access to Skydive. Developed by A Srinivas Achari. Ember is independent of OpenAI.
+Requires a 32-bit or 64-bit ARM device running Android 13 or later and a ChatGPT account with access to Skydive. Developed by Amarambedu Santhosh. Ember is independent of OpenAI.

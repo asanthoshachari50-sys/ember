@@ -19,8 +19,8 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         setFitInsetsTypes(0)
         layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
     }
-    private val topInset = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
-        WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()).top
+    private fun safeArea(insets: WindowInsets) = insets.getInsetsIgnoringVisibility(
+        WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
     private val banner = SkydiveAnnouncement(ax, announcementMs)
     private val ink = SkydiveInk(ax)
     private val pointer = SkydivePointer(ax)
@@ -29,8 +29,14 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(ink, MATCH_PARENT, MATCH_PARENT)
         addView(pointer, MATCH_PARENT, MATCH_PARENT)
-        addView(banner, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
-            .apply { setMargins(dp(16), topInset + dp(8), dp(16), dp(48)) })
+        addView(banner, banner.topCenterParams(safeArea(wm.maximumWindowMetrics.windowInsets)))
+        setOnApplyWindowInsetsListener { _, insets ->
+            val params = banner.topCenterParams(safeArea(insets))
+            val current = banner.layoutParams as FrameLayout.LayoutParams
+            if (current.topMargin != params.topMargin || current.leftMargin != params.leftMargin ||
+                current.bottomMargin != params.bottomMargin) banner.layoutParams = params
+            insets
+        }
     }
     init {
         pointer.connecting()
@@ -79,7 +85,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
                 setStroke(maxOf(1, dp(1) - 1), 0x55ffffff)
             }
             text = message
-            textSize = 14f
+            textSize = 18f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(SkydiveBubble.ink)
             includeFontPadding = false
@@ -91,7 +97,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         }
         wm.addView(notice, layout(WRAP_CONTENT, WRAP_CONTENT, FLAG_NOT_TOUCHABLE).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = topInset + dp(6)
+            y = safeArea(wm.maximumWindowMetrics.windowInsets).top + dp(10)
             title = "Ember session end"
         })
         ax.keepEndPill(notice, 5_000L)
@@ -101,5 +107,14 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
     override fun close() {
         targetChanged(false)
         if (layer.parent != null) wm.removeViewImmediate(layer)
+    }
+}
+
+// Symmetric margins keep the banner centered even with a camera cutout on just one side.
+internal fun SkydiveAnnouncement.topCenterParams(safe: Insets): FrameLayout.LayoutParams {
+    val density = resources.displayMetrics.density
+    val edge = maxOf(safe.left, safe.right) + (12 * density).roundToInt()
+    return FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+        setMargins(edge, safe.top + (10 * density).roundToInt(), edge, safe.bottom + (12 * density).roundToInt())
     }
 }

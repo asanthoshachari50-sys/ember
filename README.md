@@ -1,4 +1,4 @@
-![Ember by A Srinivas Achari. Design preview of the orange Start button, voice examples and live sharing timer.](docs/ember.png)
+![Ember by Amarambedu Santhosh. Design preview of the orange Start button, voice examples and live sharing timer.](docs/ember.png)
 
 # Ember
 
@@ -17,8 +17,11 @@ You need a ChatGPT account with [Skydive access](https://openai.com/index/meet-s
 
 ## In the app
 
+When the agent sends a status update, an [orange message](docs/screens/README.md#agent-messages) appears at the top center of the screen. It sits below the status bar and leaves taps and swipes available to the app underneath.
+
 | To | Use |
 | --- | --- |
+| Change the agent’s text size | Open **••• → Agent text size**. Choose Standard, Large (default) or Extra large. |
 | Browse voice examples | Tap **Try saying**. Examples stay on your phone and never start a session. |
 | Start from your home screen | Open **•••** and choose **Add Widget to Home**. |
 | Start or stop from Quick Settings | Choose **••• → Add to Quick Settings**, then use the Ember tile. |
@@ -34,6 +37,6 @@ Tap **How sharing works** before starting, or find it under **•••** during
 
 ## Project
 
-Developed by **A Srinivas Achari**. Ember is independent of OpenAI.
+Developed by **Amarambedu Santhosh**. Ember is independent of OpenAI.
 
 [Build and test](docs/development.md) · [Device benchmark](docs/benchmark.md) · [Credits and licenses](NOTICE.md) · [MIT license](LICENSE)

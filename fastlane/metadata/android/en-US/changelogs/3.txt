@@ -1,0 +1,1 @@
+Agent messages now appear immediately in larger type at the top center of the screen. Choose Standard, Large or Extra large under Agent text size. The banner adjusts to camera cutouts and stays visible longer for longer updates.

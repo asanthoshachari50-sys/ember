@@ -1,6 +1,6 @@
 nOS setup artwork (decompOS)
 Copyright 2026 Fun Limited Liability Company
-Modified for Skydroid and further adapted for Ember by A Srinivas Achari. The original setup renderer and animation are licensed under Apache 2.0.
+Modified for Skydroid and further adapted for Ember by Amarambedu Santhosh. The original setup renderer and animation are licensed under Apache 2.0.
 
                                  Apache License
                            Version 2.0, January 2004

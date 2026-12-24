@@ -8,8 +8,12 @@
     <string name="controls_timeout">Ember Controls didn’t connect. Tap Start to try again.</string>
     <string name="controls_hint">Tap %1$s.\nBlocked? Return to Ember.</string>
     <string name="brand" translatable="false">Ember</string>
+    <string name="agent_text_size">Agent text size</string>
+    <string name="agent_size_standard">Standard</string>
+    <string name="agent_size_large">Large</string>
+    <string name="agent_size_extra_large">Extra large</string>
     <string name="about">About Ember</string>
-    <string name="about_detail">Version %1$s\nDeveloped by A Srinivas Achari\n\nEmber is independent of OpenAI.</string>
+    <string name="about_detail">Version %1$s\nDeveloped by Amarambedu Santhosh\n\nEmber is independent of OpenAI.</string>
     <string name="licenses">Open-source licenses</string>
     <string name="sign_in_title">Connect to ChatGPT</string>
     <string name="controls_title">Let Ember tap and scroll</string>

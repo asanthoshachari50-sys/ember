@@ -24,7 +24,7 @@ body:
     attributes:
       label: Ember version
       description: If installation failed, use the version on the download page.
-      placeholder: "1.1.0"
+      placeholder: "1.2.0"
     validations:
       required: true
   - type: textarea

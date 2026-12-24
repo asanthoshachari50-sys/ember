@@ -1,4 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
+// Modified for Ember by A Srinivas Achari.
 // SPDX-License-Identifier: Apache-2.0
 package inc.fun.joyride.art;
 
@@ -74,7 +75,7 @@ final class UnwrapRenderer implements GLSurfaceView.Renderer {
                 glUniform3f(glGetUniformLocation(model, "stamp"),
                     UnwrapMesh.MARK_X, UnwrapMesh.MARK_Y, UnwrapMesh.MARK_SIZE);
                 Bitmap mask = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
-                Drawable mark = resources.getDrawable(R.drawable.fun_mark, null);
+                Drawable mark = resources.getDrawable(R.drawable.ember_mark, null);
                 mark.setBounds(0, 0, mask.getWidth(), mask.getHeight());
                 mark.draw(new Canvas(mask));
                 uploadPrint(mask);

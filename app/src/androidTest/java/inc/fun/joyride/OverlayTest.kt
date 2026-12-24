@@ -66,13 +66,32 @@ class OverlayTest {
                 pointer.targetChanged(true)
                 pointer.greet()
                 assertTrue(bubble.isShown)
-                assertEquals("Let's ride!", words.text.toString())
+                assertEquals("How can I help?", words.text.toString())
             }
             // The reading interval starts after the persistent connection message.
             Thread.sleep(2700)
             scenario.onActivity { assertTrue(bubble.isShown) }
             Thread.sleep(1000)
             scenario.onActivity { assertFalse(bubble.isShown) }
+        }
+    }
+
+    @Test fun newAnnouncementSurvivesAnEarlierFadeOut() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var bubble: SkydiveAnnouncement
+            scenario.onActivity { activity ->
+                bubble = SkydiveAnnouncement(activity, 1000, besideCursor = true)
+                activity.addContentView(bubble, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+                assertTrue(bubble.show("First"))
+                bubble.fadeOut()
+                assertTrue(bubble.show("Second", persistent = true))
+            }
+            Thread.sleep(300)
+            scenario.onActivity {
+                assertTrue(bubble.isShown)
+                assertEquals(1f, bubble.alpha, 0f)
+                assertEquals("Second", (bubble.getChildAt(0) as TextView).text.toString())
+            }
         }
     }
 
@@ -99,13 +118,13 @@ class OverlayTest {
         val height = text.getFontMetricsInt(null) + bubble.top + bubble.bottom
         assertEquals(35, height)
         assertEquals(12, bubble.side)
-        assertEquals(0xf5111111.toInt(), bubble.paint.color)
+        assertEquals(0xffff832e.toInt(), bubble.paint.color)
         bubble.fit(1, height)
         bubble.setBounds(20, 20, 97, 20 + height)
         val bitmap = Bitmap.createBitmap(120, 80, Bitmap.Config.ARGB_8888)
         bubble.draw(Canvas(bitmap))
         // The outer edge is lighter than the fill, with a soft shadow offset below it.
-        assertTrue(Color.red(bitmap.getPixel(19, 37)) > Color.red(bitmap.getPixel(20, 37)))
+        assertTrue(Color.blue(bitmap.getPixel(19, 37)) > Color.blue(bitmap.getPixel(20, 37)))
         val below = Color.alpha(bitmap.getPixel(58, 60))
         assertTrue(below in 1..64)
         assertTrue(below > Color.alpha(bitmap.getPixel(58, 14)))
@@ -136,8 +155,10 @@ class OverlayTest {
             driver.runOnMainSync {
                 val cursor = pointer.getChildAt(1)
                 val text = greeting.getChildAt(0) as TextView
-                assertEquals("Let's ride!", text.text.toString())
-                assertEquals(Color.WHITE, text.currentTextColor)
+                assertEquals("How can I help?", text.text.toString())
+                assertEquals(SkydiveBubble.ink, text.currentTextColor)
+                val fill = (greeting.background as SkydiveBubble).paint.color
+                assertTrue((Color.luminance(fill) + .05f) / (Color.luminance(text.currentTextColor) + .05f) >= 4.5f)
                 assertFalse(greeting.isClickable)
                 assertEquals(pointer.width * .38f, cursor.x + cursor.width / 2f, 1f)
                 assertEquals(pointer.height / 3f, greeting.y + greeting.height / 2f, 1f)

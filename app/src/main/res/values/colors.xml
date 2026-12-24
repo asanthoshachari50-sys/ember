@@ -1,3 +1,5 @@
 <resources>
-    <color name="joyride_blue">#459DFF</color>
+    <color name="ember_orange">#FF832E</color>
+    <color name="ember_link">#FFAA61</color>
+    <color name="ember_ink">#281204</color>
 </resources>

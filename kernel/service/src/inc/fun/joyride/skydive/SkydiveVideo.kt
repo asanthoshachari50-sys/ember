@@ -79,7 +79,7 @@ internal class SkydiveVideo(context: EglBase.Context,
             val params = sender.parameters
             params.degradationPreference = RtpParameters.DegradationPreference.MAINTAIN_RESOLUTION
             params.encodings.forEach { it.maxBitrateBps = 1_500_000 }
-            if (!sender.setParameters(params)) android.util.Log.w("Joyride", "Using WebRTC default rate control")
+            if (!sender.setParameters(params)) android.util.Log.w("Ember", "Using WebRTC default rate control")
         }
     }
 

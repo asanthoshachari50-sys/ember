@@ -1,4 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
+// Modified for Ember by A Srinivas Achari.
 // SPDX-License-Identifier: Apache-2.0
 package inc.fun.joyride.art;
 
@@ -161,7 +162,7 @@ final class UnwrapShaders {
             return max(.105, wall);
         }
 
-        // A satin patch on the front film softens the reflections under the circled F.
+        // A satin patch on the front film softens the reflections under the flame.
         vec3 satinMark(vec3 metal, vec3 n, float grain) {
             vec2 st = (uv - stamp.xy) * vec2(1.,-1.) / stamp.z + .5;
             if (dot(n,rotation[2]) <= 0. || any(greaterThan(abs(st-.5),vec2(.5)))) return metal;
@@ -217,24 +218,24 @@ final class UnwrapShaders {
         """ + PEARL + """
         vec4 xray(vec3 pearl, float facing, vec3 n) {
             float rim=1.-facing;
-            vec3 blue=vec3(.054,.48,.98);
-            vec3 ice=vec3(.61,.956,1.);
+            vec3 orange=vec3(1.,.405,.048);
+            vec3 amber=vec3(1.,.85,.51);
             float glow=exp(-8.*abs(length(core)-.26));
             // Emissive, premultiplied shell. The opaque, depth-tested weave shows through the centre.
             float veil=.29+.64*smoothstep(.46,1.,rim);
             float caustic=sin(9.*local.x+5.*local.z+2.*sin(local.y*6.))*sin(8.*local.y-3.*local.x);
             float haze=sin(local.y*17.+caustic*4.)*sin(17.*local.z+2.*local.x);
-            vec3 lit=vec3(.01,.098,.189)+blue*(.54*glow+.40*rim+.07*caustic+.035*haze)
-                + ice*(1.04*pow(rim,2.23)+.51*pow(max(0.,dot(n,normalize(vec3(-.66,.75,.39)))),12.));
-            lit+=vec3(.19,.54,.72)*pow(1.-abs(caustic),10.)*(.26*glow+.14*rim);
+            vec3 lit=vec3(.18,.053,.009)+orange*(.54*glow+.40*rim+.07*caustic+.035*haze)
+                + amber*(1.04*pow(rim,2.23)+.51*pow(max(0.,dot(n,normalize(vec3(-.66,.75,.39)))),12.));
+            lit+=vec3(.84,.44,.13)*pow(1.-abs(caustic),10.)*(.26*glow+.14*rim);
             if (uv.x>.5) {
-                lit=vec3(.003,.042,.084)+ice*(.89*pow(rim,1.52)+.88*pow(max(0.,dot(n,normalize(vec3(-.4,.4,.84)))),80.));
+                lit=vec3(.09,.023,.005)+amber*(.89*pow(rim,1.52)+.88*pow(max(0.,dot(n,normalize(vec3(-.4,.4,.84)))),80.));
                 veil=1.;
             }
             // Soft, directional kick across the whole shell while the lamp comes up to power.
             float kick=4.*scene.x*(1.-scene.x);
             vec4 c=mix(vec4(pearl,1.),vec4(lit,veil),scene.x);
-            c.rgb+=ice*kick*(.067+.29*pow(max(0.,dot(n,normalize(vec3(-.6,.65,.49)))),2.));
+            c.rgb+=amber*kick*(.067+.29*pow(max(0.,dot(n,normalize(vec3(-.6,.65,.49)))),2.));
             return c;
         }
 
@@ -259,8 +260,8 @@ final class UnwrapShaders {
             float shine = max(0.,dot(n,normalize(vec3(-.39,.69,.7)+v)));
             vec3 pearl = cursor(n,v);
             if (part == 3) {
-                pearl = vec3(.09,.358,.682) + vec3(1.35,1.,.74)*pow(1.-facing,.93)
-                    + vec3(.24,.34,.37)*max(0.,n.y) + .39*pow(shine,12.);
+                pearl = vec3(.76,.28,.035) + vec3(.79,1.,1.35)*pow(1.-facing,.93)
+                    + vec3(.38,.34,.23)*max(0.,n.y) + .39*pow(shine,12.);
             } else if (part == 4) pearl = tile(pearl,n);
             color = part == 2 && scene.x > 0. ? xray(pearl, facing, n) : vec4(pearl*illumination, 1.);
         }
@@ -289,19 +290,21 @@ final class UnwrapShaders {
         void main() {
             float d = length(uv);
             if (pulse < -2.5) {
-                // Polished blue button. Reflect a narrow softbox along its upper rim.
+                // Keep the lower hemisphere dark behind the white label. Stop uses a ruby tint.
                 float r = d / .488;
                 float edge = 1. - smoothstep(.994, 1., r);
                 float rim = smoothstep(.91,1.,r);
                 float light = clamp(.5 - uv.y - .35*uv.x,0.,1.);
-                vec3 base = mix(vec3(.055,.17,.55), vec3(.14,.54,1.),light);
-                base += vec3(.035,.095,.18)*(1.-r*r);
-                base *= 1.-.45*rim;
-                base += vec3(.40,.68,1.) * rim * (.18 + .75*light);
-                base += vec3(.42,.53,.65)*(1.-smoothstep(.0,.012,abs(r-.98)))*light;
+                bool live = pulse < -3.5;
+                vec3 low = live ? vec3(.48,.025,.085) : vec3(.54,.12,.012);
+                vec3 high = live ? vec3(1.,.32,.32) : vec3(1.,.57,.12);
+                vec3 base = mix(low, high, smoothstep(.03,.90,light));
+                base += vec3(.19,.065,.012)*(1.-r*r);
+                base *= 1.-.47*rim;
+                base += vec3(1.,.72,.39) * rim * (.18 + .75*light);
+                base += vec3(.66,.61,.53)*(1.-smoothstep(.0,.012,abs(r-.98)))*light;
                 vec2 shadow = uv - vec2(-.04,.016);
                 base *= 1.-.34*exp(-24.*dot(shadow, shadow));
-                if (pulse < -3.5) base = vec3(base.b, .59*base.g, .78*base.g);
                 color = vec4(base*edge,1.);
             } else if (pulse < 0.) {
                 // A grazing pool of light on the black floor and a tighter contact shadow on impact.

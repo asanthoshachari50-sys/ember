@@ -1,4 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
+// Modified for Ember by A Srinivas Achari.
 // SPDX-License-Identifier: Apache-2.0
 package inc.fun.joyride.art;
 
@@ -34,7 +35,7 @@ final class SkyView extends KineticView {
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         motion = new UnwrapMotion(getResources().getDisplayMetrics().density, scene != Scene.WELCOME);
         renderer = new UnwrapRenderer(getResources(), motion, scene, error -> post(() -> {
-            Log.w("Joyride", "Could not render artwork: " + error);
+            Log.w("Ember", "Could not render artwork: " + error);
             if (isAttachedToWindow()) listener.failed();
         }));
         orbit = renderer.orbit;

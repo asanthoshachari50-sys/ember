@@ -44,7 +44,7 @@ internal class SkydivePointer(context: Context) : FrameLayout(context) {
             pen.color = ink
             pen.strokeWidth = 5 * d
             canvas.drawCircle(width/2f, height/2f, 27*d, pen)
-            pen.color = Color.WHITE
+            pen.color = SkydiveBubble.orange
             pen.strokeWidth = 3 * d
             canvas.drawCircle(width/2f, height/2f, 27*d, pen)
         }

@@ -8,11 +8,11 @@ android {
     // Package native libraries unchanged so builds match with or without the NDK.
     packaging.jniLibs.keepDebugSymbols += "**/*.so"
     defaultConfig {
-        applicationId = "inc.fun.joyride"
+        applicationId = "dev.srinivasachari.ember"
         minSdk = 33
         targetSdk = 37
-        versionCode = 28
-        versionName = "0.1.27"
+        versionCode = 1
+        versionName = "1.0.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -25,12 +25,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    val releaseStore = providers.environmentVariable("SKYDROID_STORE").orNull
+    val releaseStore = providers.environmentVariable("EMBER_STORE").orNull
     if (releaseStore != null) {
-        signingConfigs.create("prototype") {
+        signingConfigs.create("ember") {
             storeFile = file(releaseStore)
-            storePassword = providers.environmentVariable("SKYDROID_PASSWORD").get()
-            keyAlias = "skydroid"
+            storePassword = providers.environmentVariable("EMBER_PASSWORD").get()
+            keyAlias = "ember"
             keyPassword = storePassword
         }
     }
@@ -39,7 +39,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (releaseStore != null) signingConfig = signingConfigs.getByName("prototype")
+            if (releaseStore != null) signingConfig = signingConfigs.getByName("ember")
         }
         debug { applicationIdSuffix = ".debug" }
     }

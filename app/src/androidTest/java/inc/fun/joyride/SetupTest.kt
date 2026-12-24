@@ -100,7 +100,7 @@ class SetupTest {
             assertEquals(height - context.dp(24), next.bottom)
             assertEquals(next, signIn.footer("Sign in with ChatGPT"))
             assertEquals(next, access.footer("Skip for now"))
-            assertEquals(welcome.footer("Drag the blue dot to open the package").top,
+            assertEquals(welcome.footer("Drag the orange dot to open the package").top,
                 home.footer(context.getString(R.string.home_credit)).top)
         }
     }
@@ -153,21 +153,43 @@ class SetupTest {
         }
     }
 
-    @Test fun homeCreditLinksOnlyFunIncToItsProfile() {
+    @Test fun homeCreditsTheDeveloperAndLinksToUpstream() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             var opened: Intent? = null
             val host = object : ContextWrapper(context) {
                 override fun startActivity(intent: Intent) { opened = intent }
             }
             val credit = HomeView(host, {}, {}, {}).descendants().filterIsInstance<TextView>()
-                .single { it.text.toString() == "An experiment by fun.inc\nNot affiliated with OpenAI" }
+                .single { it.text.toString() == "Developed by A Srinivas Achari\nBased on Joyride · Independent of OpenAI" }
             val text = credit.text as Spanned
             val link = credit.urls.single()
-            assertEquals("fun.inc", text.toString().substring(text.getSpanStart(link), text.getSpanEnd(link)))
+            assertEquals("Joyride", text.toString().substring(text.getSpanStart(link), text.getSpanEnd(link)))
             assertTrue(credit.movementMethod is LinkMovementMethod)
             link.onClick(credit)
             assertEquals(Intent.ACTION_VIEW, opened?.action)
-            assertEquals("https://x.com/fundotinc", opened?.dataString)
+            assertEquals("https://github.com/fundotinc/joyride", opened?.dataString)
+        }
+    }
+
+    @Test fun homeShowsProgressAndSwitchesTheShortcutOnlyForVoiceSessions() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            var info = 0
+            var toggles = 0
+            val home = HomeView(context, {}, {}, { info++ })
+            fun label(id: Int) = home.descendants().filterIsInstance<TextView>()
+                .single { it.text == context.getString(id) }
+            home.show(false, true, "")
+            assertFalse(label(R.string.starting).isEnabled)
+            home.show(true, false, "", micMuted = false, toggleMute = { toggles++ })
+            assertTrue(label(R.string.stop).isEnabled)
+            label(R.string.mute_microphone).performClick()
+            home.show(true, false, "", micMuted = true, toggleMute = { toggles++ })
+            label(R.string.unmute_microphone).performClick()
+            home.show(false, false, "")
+            label(R.string.sharing_title).performClick()
+            assertEquals(2, toggles)
+            assertEquals(1, info)
+            assertTrue(label(R.string.start).isEnabled)
         }
     }
 
@@ -179,19 +201,19 @@ class SetupTest {
             }
             scenario.recreate()
             scenario.awaitText("Hi, I'm Joy.")
-            val sentence = "You can ask me to do anything on your phone and I can do it really, really fast."
+            val sentence = "Ask me to open an app, scroll a page or point something out."
             scenario.awaitText(sentence)
             scenario.onActivity { a ->
                 val text = a.controls().filterIsInstance<TextView>().single { it.text.toString() == sentence }.text as Spanned
                 val glow = text.getSpans(0, text.length, CharacterStyle::class.java).single()
-                assertEquals(sentence.indexOf("really"), text.getSpanStart(glow))
+                assertEquals(sentence.indexOf("point"), text.getSpanStart(glow))
                 assertEquals(sentence.length, text.getSpanEnd(glow))
                 a.button("Next").performClick()
                 // The sign-in page enters immediately instead of waiting for another GL animation.
                 assertTrue(a.button("Sign in with ChatGPT").isShown)
             }
             scenario.awaitText("I'm powered by ChatGPT")
-            scenario.awaitText("While in use, Joyride shares microphone and screen input with ChatGPT.")
+            scenario.awaitText("While in use, Ember shares microphone and screen input with ChatGPT.")
             scenario.awaitText("Sign in with ChatGPT")
             scenario.onActivity { a ->
                 val signIn = a.controls().filterIsInstance<SetupView>().single()
@@ -217,7 +239,7 @@ class SetupTest {
                 assertTrue(eligibility.movementMethod is LinkMovementMethod)
                 assertEquals("https://openai.com/index/meet-skydive/", eligibility.urls.single().url)
                 assertTrue(context.getString(R.string.switch_account) in texts)
-                assertTrue("Join our Discord" in texts)
+                assertTrue("How sharing works" in texts)
                 assertFalse("Back to home" in texts)
                 assertTrue(home.descendants().none { it is Button && it.text == "Start" && it.parent is View &&
                     (it.parent as View).visibility == View.VISIBLE })
@@ -247,7 +269,7 @@ class SetupTest {
                 assertEquals(1, a.controls().filterIsInstance<Button>().count())
                 assertTrue(a.controls().none { it is EditText })
                 val start = a.button("Start")
-                assertEquals("Start Joyride with voice", start.contentDescription)
+                assertEquals("Start Ember with voice", start.contentDescription)
                 assertTrue(start.isLongClickable)
                 start.performClick()
                 assertTrue(a.button("Enable app access").isEnabled)
@@ -317,7 +339,7 @@ class SetupTest {
             val widget = idle.apply(context, FrameLayout(context))
             fun checkIdle() {
                 assertEquals(View.VISIBLE, widget.visibility)
-                assertEquals("Start Joyride", widget.contentDescription)
+                assertEquals("Start Ember", widget.contentDescription)
                 assertTrue(widget.hasOnClickListeners())
             }
             checkIdle()
@@ -336,7 +358,7 @@ class SetupTest {
         val provider = AppWidgetManager.getInstance(context).installedProviders
             .single { it.provider.packageName == context.packageName }
         assertEquals(context.getString(R.string.app_name), context.applicationInfo.loadLabel(context.packageManager).toString())
-        assertEquals("Start Joyride", provider.loadLabel(context.packageManager))
+        assertEquals("Start Ember", provider.loadLabel(context.packageManager))
         assertEquals("Start a voice session with Joy.", provider.loadDescription(context).toString())
         assertEquals(1, provider.targetCellWidth)
         assertEquals(1, provider.targetCellHeight)

@@ -1,4 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
+// Modified for Ember by A Srinivas Achari.
 // SPDX-License-Identifier: Apache-2.0
 package inc.`fun`.joyride.art
 
@@ -83,10 +84,10 @@ private fun Context.pill(words: String, primary: Boolean = true, tap: () -> Unit
         setPadding(dp(16), dp(12), dp(16), dp(12))
         filterTouchesWhenObscured = true
         stateListAnimator = null
-        setTextColor(if (primary) Color.BLACK else ink)
+        setTextColor(if (primary) context.getColor(R.color.ember_ink) else ink)
         background = GradientDrawable().apply {
             cornerRadius = dp(100).toFloat()
-            setColor(if (primary) Color.WHITE else 0xff262626.toInt())
+            setColor(if (primary) context.getColor(R.color.ember_orange) else 0xff262626.toInt())
         }
         setOnClickListener { tap() }
     }
@@ -107,22 +108,22 @@ internal class WelcomeView(context: Context, opened: Boolean, private val next: 
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
     }
 
-    // The nOS “Take me home.” highlight breathes from the tear dot's blue toward white.
+    // The last phrase pulses from orange toward white.
     private val glow = object : CharacterStyle() {
         var light = 1f
 
         override fun updateDrawState(paint: TextPaint) {
-            val blue = SetupTokens.COLOR_TEAR_DOT
+            val accent = SetupTokens.COLOR_TEAR_DOT
             fun tint(channel: Int) = (channel + (255 - channel) * .38f * light).toInt()
-            paint.color = Color.rgb(tint(Color.red(blue)), tint(Color.green(blue)), tint(Color.blue(blue)))
-            val shadow = Color.argb((145 * light).toInt(), Color.red(blue), Color.green(blue), Color.blue(blue))
+            paint.color = Color.rgb(tint(Color.red(accent)), tint(Color.green(accent)), tint(Color.blue(accent)))
+            val shadow = Color.argb((145 * light).toInt(), Color.red(accent), Color.green(accent), Color.blue(accent))
             paint.setShadowLayer(.16f * paint.textSize, 0f, 0f, shadow)
         }
     }
     private val greeting = introLine(context.getString(R.string.greeting))
     private val description = introLine(SpannableStringBuilder()
-        .append("You can ask me to do anything on your phone and I can do it ")
-        .append("really, really fast.", glow, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE))
+        .append("Ask me to open an app, scroll a page or ")
+        .append("point something out.", glow, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE))
     private val pulse = ValueAnimator.ofFloat(1f, 0f).apply {
         duration = 1600L
         repeatMode = ValueAnimator.REVERSE
@@ -142,7 +143,7 @@ internal class WelcomeView(context: Context, opened: Boolean, private val next: 
         visibility = INVISIBLE
         addView(copy)
     }
-    private val hint = context.label("Drag the blue dot to open the package").apply {
+    private val hint = context.label(context.getString(R.string.open_package)).apply {
         minimumHeight = context.dp(48)
         gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
     }
@@ -238,7 +239,7 @@ internal class WelcomeView(context: Context, opened: Boolean, private val next: 
 private fun Context.illustration(scene: SkyView.Scene) = FrameLayout(this).apply {
     fun fallback() {
         removeAllViews()
-        if (scene == SkyView.Scene.HOME) setBackgroundResource(R.drawable.widget_button)
+        if (scene == SkyView.Scene.HOME) setBackgroundResource(R.drawable.home_button)
         val size = dp(if (scene == SkyView.Scene.HOME) 104 else 150)
         val gravity = if (scene == SkyView.Scene.HOME) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.CENTER
         addView(still(), FrameLayout.LayoutParams(size, size, gravity).apply {
@@ -375,7 +376,7 @@ private class SkydiveAccessView(context: Context, switch: () -> Unit) :
     private val title = context.title("")
     private val detail = context.label("").apply {
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
-        setLinkTextColor(0xff67b3ff.toInt())
+        setLinkTextColor(context.getColor(R.color.ember_link))
         movementMethod = LinkMovementMethod.getInstance()
     }
     private val action = context.pill(context.getString(R.string.switch_account), tap = switch)
@@ -416,7 +417,7 @@ private class SkydiveAccessView(context: Context, switch: () -> Unit) :
 private class AccessArt(context: Context) : View(context) {
     private val joy = requireNotNull(context.getDrawable(R.drawable.cursor)).apply { setBounds(53, 61, 175, 183) }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glow = RadialGradient(120f, 120f, 120f, 0x663678ff, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+    private val glow = RadialGradient(120f, 120f, 120f, 0x66ff6410, Color.TRANSPARENT, Shader.TileMode.CLAMP)
 
     override fun onDraw(canvas: Canvas) = with(canvas) {
         save()
@@ -429,7 +430,7 @@ private class AccessArt(context: Context) : View(context) {
         rotate(-9f, 114f, 122f)
         joy.draw(this)
         restore()
-        paint.color = 0xff408bff.toInt()
+        paint.color = 0xffcf4600.toInt()
         drawCircle(159f, 153f, 25f, paint)
         paint.color = Color.WHITE
         drawRoundRect(149f, 150f, 169f, 165f, 4f, 4f, paint)
@@ -440,13 +441,18 @@ private class AccessArt(context: Context) : View(context) {
     }
 }
 
-internal class HomeView(context: Context, start: () -> Unit, options: (View) -> Unit, discord: () -> Unit) :
+internal class HomeView(context: Context, start: () -> Unit, options: (View) -> Unit, private val info: () -> Unit) :
     FrameLayout(context) {
     private val art = context.illustration(SkyView.Scene.HOME)
     private val control = FrameLayout(context)
     private var access: SkydiveAccessView? = null
     private val footer = LinearLayout(context)
     private val status = context.label("").apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
+    private val shortcut = context.label("", color = context.getColor(R.color.ember_link), weight = 600).apply {
+        minimumHeight = context.dp(48)
+        compoundDrawablePadding = context.dp(6)
+        filterTouchesWhenObscured = true
+    }
     private val menu = ImageButton(context).apply {
         setImageResource(R.drawable.more)
         setBackgroundResource(R.drawable.more_background)
@@ -495,16 +501,12 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
         addView(control, LayoutParams(size, size, Gravity.CENTER))
         status.setPadding(context.dp(20), 0, context.dp(20), 0)
         addView(status, MATCH_PARENT, WRAP_CONTENT)
+        showShortcut(null, null)
         footer.apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPagePadding()
-            addView(context.label("Join our Discord", color = ink, weight = 600).apply {
-                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.external, 0)
-                compoundDrawablePadding = context.dp(4)
-                minimumHeight = context.dp(48)
-                setOnClickListener { discord() }
-            }, WRAP_CONTENT, WRAP_CONTENT)
+            addView(shortcut, WRAP_CONTENT, WRAP_CONTENT)
             addView(context.label(context.getText(R.string.home_credit), size = 14).apply {
                 // Match the bottom baseline of the standard setup captions.
                 setLastBaselineToBottomHeight(status.paint.fontMetricsInt.descent)
@@ -537,7 +539,21 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
         status.offsetTopAndBottom(control.bottom + context.dp(16) - status.top)
     }
 
+    private fun showShortcut(muted: Boolean?, toggle: (() -> Unit)?) {
+        if (muted != null && toggle != null) {
+            shortcut.setText(if (muted) R.string.unmute_microphone else R.string.mute_microphone)
+            shortcut.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (muted) R.drawable.mic_off else R.drawable.mic, 0, 0, 0)
+            shortcut.setOnClickListener { toggle() }
+        } else {
+            shortcut.setText(R.string.sharing_title)
+            shortcut.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.sharing_info, 0, 0, 0)
+            shortcut.setOnClickListener { info() }
+        }
+    }
+
     fun showAccount(signing: Boolean, finishing: Boolean, canResume: Boolean, error: String?, switch: () -> Unit) {
+        showShortcut(null, null)
         control.visibility = GONE
         status.visibility = GONE
         menu.visibility = if (signing) INVISIBLE else VISIBLE
@@ -548,21 +564,32 @@ internal class HomeView(context: Context, start: () -> Unit, options: (View) -> 
         panel.show(signing, finishing, canResume, error)
     }
 
-    fun show(live: Boolean, pending: Boolean, message: String, addWidget: (() -> Unit)? = null) {
+    fun show(live: Boolean, pending: Boolean, message: String, addWidget: (() -> Unit)? = null,
+             micMuted: Boolean? = null, toggleMute: (() -> Unit)? = null) {
         access?.let {
             removeView(it)
             access = null
             control.visibility = VISIBLE
         }
+        art.isActivated = live
         (art.getChildAt(0) as? SkyView)?.setLive(live)
-        button.text = if (live) "Stop" else "Start"
-        button.contentDescription = context.getString(if (live) R.string.stop_session else R.string.start_voice)
+        showShortcut(if (live) micMuted else null, toggleMute)
+        button.setText(when {
+            live -> R.string.stop
+            pending -> R.string.starting
+            else -> R.string.start
+        })
+        button.contentDescription = context.getString(when {
+            live -> R.string.stop_session
+            pending -> R.string.starting
+            else -> R.string.start_voice
+        })
         button.isEnabled = live || !pending
         button.isLongClickable = !live && !pending
         menu.visibility = if (pending) INVISIBLE else VISIBLE
         if (addWidget != null && !live && !pending && message.isEmpty()) {
             status.setText(R.string.add_widget)
-            status.setTextColor(0xff67b3ff.toInt())
+            status.setTextColor(context.getColor(R.color.ember_link))
             status.minimumHeight = context.dp(48)
             status.setOnClickListener { addWidget() }
             status.isFocusable = true

@@ -1,4 +1,5 @@
 // Adapted for Skydroid from nOS setup. Copyright 2026 Fun Limited Liability Company.
+// Modified for Ember by A Srinivas Achari.
 // SPDX-License-Identifier: Apache-2.0
 package inc.fun.joyride.art;
 
@@ -48,6 +49,15 @@ public class UnwrapTest {
         }
         motion.advance(30000, true);
         assertFalse(motion.needsFrames());
+        assertTrue(motion.done());
+        assertEquals(UnwrapMotion.READ, motion.introTime(), .001f);
+    }
+
+    @Test public void tapToOpenFinishesWithinEightSecondsWithoutSkipping() {
+        motion.resize(412, 829);
+        motion.layout(315, 179);
+        motion.open();
+        for (int frame = 0; frame < 500; frame++) motion.advance(16, true);
         assertTrue(motion.done());
         assertEquals(UnwrapMotion.READ, motion.introTime(), .001f);
     }

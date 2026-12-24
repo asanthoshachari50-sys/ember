@@ -74,14 +74,14 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         val notice = TextView(ax).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             background = GradientDrawable().apply {
-                setColor(0xff101014.toInt())
+                setColor(SkydiveBubble.orange)
                 cornerRadius = dp(32).toFloat()
                 setStroke(maxOf(1, dp(1) - 1), 0x55ffffff)
             }
             text = message
             textSize = 14f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(Color.WHITE)
+            setTextColor(SkydiveBubble.ink)
             includeFontPadding = false
             gravity = Gravity.CENTER
             setCompoundDrawables(icon, null, null, null)
@@ -92,7 +92,7 @@ internal class SkydiveOverlays(private val ax: SkydiveWindows, announcementMs: L
         wm.addView(notice, layout(WRAP_CONTENT, WRAP_CONTENT, FLAG_NOT_TOUCHABLE).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             y = topInset + dp(6)
-            title = "Joyride session end"
+            title = "Ember session end"
         })
         ax.keepEndPill(notice, 5_000L)
         return true

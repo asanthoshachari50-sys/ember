@@ -1,0 +1,11 @@
+<!-- Match the GL start and stop states on devices using the static illustration. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="oval">
+            <gradient android:angle="270" android:startColor="#FF5C56"
+                android:centerColor="#D63030" android:endColor="#810919" />
+            <stroke android:width="1dp" android:color="#90FFD899" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/widget_button" />
+</selector>

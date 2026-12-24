@@ -186,7 +186,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                 if (e.usageLimited()) finish(USAGE_LIMIT_MESSAGE)
                 else finish("Skydive HTTP ${e.code} ${e.category}".trimEnd(), e.accessDenied())
             } catch (e: Exception) {
-                Log.w("Joyride", "$stage failed: " + e.javaClass.simpleName)
+                Log.w("Ember", "$stage failed: " + e.javaClass.simpleName)
                 finish("$stage failed")
             }
         }

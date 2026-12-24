@@ -1,55 +1,48 @@
-# <img src="docs/icon.svg" width="40" height="40" align="absmiddle" alt=""> Joyride
+# <img src="docs/icon.svg" width="40" height="40" align="absmiddle" alt=""> Ember
 
-An experimental port of OpenAI's Skydive to Android. **[Install Here](https://github.com/fundotinc/joyride/releases/latest)**
+Voice control for Android, developed by **A Srinivas Achari** from [Joyride](https://github.com/fundotinc/joyride). Ask Joy to open an app, scroll a page, or point out a button.
 
-Joyride requires access to OpenAI’s Skydive, which is currently available to **ChatGPT Pro** users in supported regions outside the EU, Switzerland and the UK. See the [OpenAI announcement](https://openai.com/index/meet-skydive/) for full eligibility criteria.
+![Design preview of the orange Start button and greeting](docs/ember.png)
 
-The same APK works on 32-bit and 64-bit ARM phones running **Android 13 or later**.
+## Start a session
 
-[![Discord](https://img.shields.io/discord/1544483755685585028?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/qYBbGmwBhr)
+Ember requires an **ARM phone running Android 13 or later** and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Eligibility depends on your plan and region.
 
-https://github.com/user-attachments/assets/b813320c-8d24-4f45-96f4-c1636f3f0c61
+1. Open Ember, drag the orange dot across the foil pouch, and choose **Next**.
+2. Sign in with ChatGPT in your browser.
+3. Choose **Enable app access** and review the Android Accessibility prompt for **Ember Controls**. On Samsung Galaxy, look under **Installed apps**.
+4. Tap the orange **Start** button. Review the microphone and screen-sharing prompts before continuing.
 
-[Install the latest APK](https://github.com/fundotinc/joyride/releases/latest)
+During a session, your screen and microphone audio are shared with OpenAI. Accessibility lets Joy read the focused window, tap, scroll, and type for you. Avoid opening sensitive information while sharing.
 
-## How to use
+**Mute microphone** pauses audio while screen sharing and control continue. To end both, return to Ember and tap **Stop**, use the notification, or lock your phone. Sessions end automatically after ten minutes.
 
-1. Unpack the Joyride package.
-2. Sign in with ChatGPT.
-3. Tap **Enable app access**, then turn on [**Joyride Controls**](docs/controls.jpg) in Android’s Accessibility settings.
-4. Tap **Start**.
+## Shortcuts
 
-On Samsung Galaxy, go to **Accessibility → Installed apps → Joyride Controls** and turn on the top switch.
+- Tap **How sharing works** on the home screen to review permissions.
+- Tap **•••** or hold **Start** to add a widget or Quick Settings tile.
+- During a voice session, mute or unmute directly on the home screen. The same option is in **•••**.
 
-To launch from Quick Settings, open the **•••** menu, choose **Add to Quick Settings**, and confirm. Tap the Joyride tile to start a session. When it shows **Active**, tap it again to stop sharing.
+## Build and test
 
-To add a home screen widget, open the **•••** menu and choose [**Add Widget to Home**](docs/widget.png). Tap Joy in the widget to start a session. The widget stays empty until the session ends and Joy returns.
-
-During a session, Joyride shares your screen and microphone audio with OpenAI. Return to Joyride and tap **Stop** to end sharing. Sessions end automatically after 10 minutes.
-
-Choose **••• → Mute microphone** in Joyride while connecting or during a call. Screen sharing and remote control continue. Choose **Unmute microphone** in the same menu to speak again.
-
-## Develop
-
-Use JDK 21, Android SDK 37, Build Tools 37.0.0 or 36.0.0, and Node 24+. Set `JAVA_HOME` and `ANDROID_HOME`.
-
-For a debug build, run `./gradlew assembleDebug` and install `app/build/outputs/apk/debug/app-debug.apk`.
-Look for **Joyride Dev** and **Joyride Controls (Dev)** when testing alongside the release app.
+Use JDK 21, Android SDK Platform 37, Android Build Tools 37.0.0, and Node.js 24 or later. Set `JAVA_HOME` and `ANDROID_HOME` to your local installations.
 
 ```sh
+./gradlew assembleDebug
 ./gradlew testDebugUnitTest lintRelease
 node --test tests/*.test.mjs
-./gradlew connectedDebugAndroidTest  # Set ANDROID_SERIAL first
 ```
 
-The [device benchmark](docs/benchmark.md) runs locally without a ChatGPT account.
+Install `app/build/outputs/apk/debug/app-debug.apk` on a compatible device. The debug app is **Ember Dev** with **Ember Controls (Dev)**. The release package is `dev.srinivasachari.ember` and the debug package adds `.debug`. Both can be installed alongside Joyride.
 
-## Release
+With a test phone connected, set `ANDROID_SERIAL` and run `./gradlew connectedDebugAndroidTest`. The [device benchmark](docs/benchmark.md) works without a ChatGPT account.
 
-Bump `versionCode` and `versionName` in `app/build.gradle.kts`. Point `SKYDROID_KEY_DIR` (default `~/.local/share/skydroid`) at the original `release.p12` (alias `skydroid`) and its one-line `password` file.
+## Sign a release
 
-Run `./scripts/release.sh` to test, sign, and verify. Attach `joyride.apk` and `joyride.apk.sha256` from `app/build/outputs/apk/release/` to a private GitHub Release.
+Keep signing files outside this repository. Set `EMBER_KEY_DIR` (default `~/.local/share/ember`) to a folder containing a PKCS#12 keystore named `release.p12` with alias `ember` and a private, one-line `password` file. Use the same signing key for future updates.
 
----
+Run `./scripts/release.sh` to test, shrink, sign and verify the APK. It writes `ember.apk` and `ember.apk.sha256` to `app/build/outputs/apk/release/`.
 
-[MIT License](LICENSE). Made by [fun.inc](https://fun.inc/). Not affiliated with OpenAI.
+## Credits
+
+Ember is an independent fork of Joyride by [fun.inc](https://fun.inc/). It is independent of OpenAI. See the [MIT license](LICENSE), the [original setup artwork license](app/src/main/assets/licenses/nos-setup.txt), and the [changelog](CHANGELOG.md).

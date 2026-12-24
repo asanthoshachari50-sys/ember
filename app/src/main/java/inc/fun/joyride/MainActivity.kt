@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
             Page.ACCESS -> SetupView(this, true, ::goBack, ::enableAccess, ::skip)
             Page.HOME -> HomeView(this, {
                 if (live) SkydiveForeground.active?.end() else startVoice()
-            }, ::options) { browse(Uri.parse("https://discord.gg/qYBbGmwBhr")) }
+            }, ::options, ::sharingInfo)
         }
         pages.addView(screen, MATCH_PARENT, MATCH_PARENT)
         if (intro != null) {
@@ -234,17 +234,21 @@ class MainActivity : ComponentActivity() {
                     offerWidget = offerWidget || StartWidget.takeOffer(this, setup)
                 }
                 val status = if (controlsWait.deadline != 0L) getString(R.string.controls_wait) else message
-                view.show(live, pendingStart, status, if (offerWidget) ::addWidget else null)
+                val session = SkydiveForeground.active
+                view.show(session != null, pendingStart, status, if (offerWidget) ::addWidget else null,
+                    micMuted = session?.muted, toggleMute = {
+                        session?.muted?.let { session.setMicrophoneMuted(!it) }
+                    })
             }
         }
     }
 
-    private fun browse(uri: Uri) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, uri))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "A web browser is required.", Toast.LENGTH_LONG).show()
-        }
+    private fun sharingInfo() {
+        dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.sharing_title)
+            .setMessage(R.string.sharing_detail)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun openSignIn(uri: Uri): Boolean {
@@ -320,7 +324,7 @@ class MainActivity : ComponentActivity() {
                     is ChatLogin.ExchangeFailed -> "OpenAI couldn’t complete sign-in (HTTP ${failure.status}). Try again."
                     else -> "Sign-in didn’t finish. Check your browser and try again."
                 }
-                if (failure != null) android.util.Log.w("Joyride", "Sign-in failed: " + failure.javaClass.simpleName)
+                if (failure != null) android.util.Log.w("Ember", "Sign-in failed: " + failure.javaClass.simpleName)
                 visible.value?.refresh()
             }
         }
@@ -336,7 +340,7 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             accessStep = AccessStep.RETRY
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Touch and hold Joyride, then tap App info.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Touch and hold Ember, then tap App info.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -492,6 +496,8 @@ class MainActivity : ComponentActivity() {
             if (!connected) message = getString(R.string.controls_timeout)
             else startForegroundService(Intent(this, SkydiveForeground::class.java)
                 .putExtra("projection", data).putExtra("task", ""))
+        } else if (result != RESULT_OK && !live) {
+            message = getString(R.string.sharing_cancelled)
         }
         refresh()
     }

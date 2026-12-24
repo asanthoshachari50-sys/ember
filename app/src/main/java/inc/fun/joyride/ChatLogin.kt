@@ -17,7 +17,7 @@ class ChatLogin(context: Context) {
     companion object {
         // Finish before Android's three-minute shortService limit, including the last socket read.
         private const val CALLBACK_TIMEOUT_MS = 170_000L
-        const val RETURN_SCHEME = "inc.fun.joyride.signin"
+        const val RETURN_SCHEME = "dev.srinivasachari.ember.signin"
     }
 
     private val returnMessage = context.getString(R.string.return_to_finish)
@@ -26,7 +26,7 @@ class ChatLogin(context: Context) {
     private val client = "app_EMoamEEZ73f0CkXaXp7hrann"
     private val issuer = "https://auth.openai.com"
     private val callback = "http://127.0.0.1:1455/auth/callback"
-    private val alias = "joyride.login"
+    private val alias = "ember.login"
     val signedIn get() = store.contains("session")
 
     private fun key(): Key {

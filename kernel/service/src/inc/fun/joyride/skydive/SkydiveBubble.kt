@@ -12,6 +12,8 @@ import kotlin.math.roundToInt
 internal class SkydiveBubble(density: Float, text: Paint) : ShapeDrawable(RectShape()) {
     companion object {
         const val TEXT_SIZE = 17f
+        val orange = 0xffff832e.toInt()
+        val ink = 0xff281204.toInt()
         val typeface: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
@@ -29,11 +31,11 @@ internal class SkydiveBubble(density: Float, text: Paint) : ShapeDrawable(RectSh
     private val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1f
-        color = 0x26ffffff
+        color = 0x66fff4dc
     }
 
     init {
-        paint.color = 0xf5111111.toInt()
+        paint.color = orange
         paint.setShadowLayer(8 * density, 0f, 4 * density, 0x40000000)
         setPadding(side, top, side, bottom)
     }

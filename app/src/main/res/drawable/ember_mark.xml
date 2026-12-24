@@ -1,0 +1,8 @@
+<!-- The shader uses the alpha of this flame to emboss the foil. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M23,2 C25,14 6,19 6,30 A18,16 0,0 0,42,30 C42,23 38,17 34,14 Q34,20 30,21 Q34,10 23,2 Z
+            M23,22 C23,28 15,30 15,36 A9,7 0,0 0,33,36 Q33,29 23,22 Z" />
+</vector>

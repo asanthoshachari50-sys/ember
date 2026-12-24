@@ -2,7 +2,6 @@ package inc.`fun`.joyride.skydive
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.Color
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
@@ -28,7 +27,7 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
         ellipsize = TextUtils.TruncateAt.END
         textSize = SkydiveBubble.TEXT_SIZE
         typeface = SkydiveBubble.typeface
-        setTextColor(Color.WHITE)
+        setTextColor(SkydiveBubble.ink)
         includeFontPadding = false
     }
     private val bubble = SkydiveBubble(resources.displayMetrics.density, words.paint)
@@ -86,6 +85,12 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
 
     fun show(value: String, persistent: Boolean = false): Boolean {
         if (!isAttachedToWindow || value.isBlank() || value.length > 8192) return false
+        // A new message can arrive while its predecessor is fading out.
+        if (fading) {
+            animate().cancel()
+            fading = false
+            alpha = 1f
+        }
         dots?.cancel()
         dots = null
         if (besideCursor && persistent && value.endsWith("...") && ValueAnimator.areAnimatorsEnabled()) {
@@ -97,7 +102,7 @@ internal class SkydiveAnnouncement(context: Context, private val durationMs: Lon
             if (!besideCursor) {
                 alpha = 0f
                 translationY = -dp(8).toFloat()
-                animate().alpha(1f).translationY(0f).setDuration(140).start()
+                animate().alpha(1f).translationY(0f).setDuration(100).start()
             }
         }
         if (!persistent) postDelayed(expiry, durationMs)

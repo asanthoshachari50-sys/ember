@@ -1,0 +1,1 @@
+Ember 1.0 introduces an orange Start button and message bubbles, a shorter introduction and one-tap microphone controls. You can install Ember alongside Joyride.

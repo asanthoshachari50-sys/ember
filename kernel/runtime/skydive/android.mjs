@@ -278,6 +278,15 @@ export async function openSkydive(app, call, signal, task, onFailure, retainDisp
     // batches. Never reuse it for a different gesture or a second insertion.
     const keyboard = drag ? undefined : editorKey(body, modifiers);
     const key = keyboard?.key;
+    // A voice turn may deliver a literal character or the Space key instead
+    // of a whole text command. Use the same selection and freshness checks.
+    if (foreground && !keyboard && !drag && body.type === 'computer.press') {
+      const {character, key} = body;
+      if (key == null && typeof character === 'string' && /^[^\p{Cc}\p{Cs}]$/u.test(character))
+        body = {type:'computer.text', text:character};
+      else if (character == null && typeof key === 'string' && /^space(bar)?$/i.test(key))
+        body = {type:'computer.text', text:' '};
+    }
     if (!keyboard && body.type !== 'computer.text') edit = undefined;
     if (edit?.finished && body.type !== 'computer.release') edit = undefined;
     if (!pictures.has(input_video_capture_ntp_ms) && edit?.stamp !== input_video_capture_ntp_ms) {

@@ -24,7 +24,7 @@ body:
     attributes:
       label: Ember version
       description: Find it under ••• → About Ember. If installation failed, enter the APK filename or commit.
-      placeholder: "1.2.0"
+      placeholder: "1.2.1"
     validations:
       required: true
   - type: textarea

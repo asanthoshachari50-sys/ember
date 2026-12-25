@@ -1,5 +1,6 @@
 package inc.`fun`.joyride.skydive
 
+import android.accessibilityservice.InputMethod
 import android.os.Bundle
 import android.text.InputType
 import android.view.KeyEvent
@@ -29,66 +30,88 @@ internal object SkydiveEditor {
         }
     }
 
-    fun apply(ax: SkydiveWindows, target: SkydiveWindows.Target, params: JSONObject, text: String?): Boolean {
+    fun canEdit(node: AccessibilityNodeInfo) = node.isEditable ||
+        node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SET_TEXT }
+
+    // Only an explicit Enter (never Tab or a text insertion) may run a search.
+    fun search(key: String, options: Int): Boolean =
+        key.lowercase() in listOf("enter", "return", "search") &&
+            options and EditorInfo.IME_MASK_ACTION == EditorInfo.IME_ACTION_SEARCH &&
+            options and EditorInfo.IME_FLAG_NO_ENTER_ACTION == 0
+
+    fun apply(ime: InputMethod?, target: SkydiveWindows.Target, params: JSONObject, text: String?): Boolean {
         if (text != null && (text.isEmpty() || text.length > 8192)) return false
-        // dispatch() just rechecked the window and binding against the picture.
-        // A keyboard-only editor can accept text and explicit field navigation.
-        // There is no node to verify a selection or infer the destination of a tap.
-        if (target.input != null) {
-            if (params.optBoolean("require_selection")) return false
-            val ime = ax.inputMethod ?: return false
-            val connection = ime.currentInputConnection ?: return false
-            if (text != null) connection.commitText(text, 1, null)
-            else {
-                val info = ime.currentInputEditorInfo ?: return false
-                val action = navigation(params.getString("key"), info.imeOptions) ?: return false
-                connection.performEditorAction(action)
+        val chord = if (text == null) params.getString("key") else ""
+        val guarded = params.optBoolean("require_selection")
+        val info = ime?.currentInputEditorInfo?.takeIf { ime.currentInputStarted }
+        if (info != null && (info.packageName != target.app || sensitive(info.inputType))) return false
+        val connection = if (info != null) ime.currentInputConnection else null
+        val node = target.editor
+        if (node == null) {
+            val binding = target.input ?: return false
+            if (guarded || connection == null || info == null ||
+                !binding.matches(target.id, info.packageName, info.inputType)) return false
+            when {
+                text != null -> connection.commitText(text, 1, null)
+                search(chord, info.imeOptions) -> connection.performEditorAction(EditorInfo.IME_ACTION_SEARCH)
+                else -> connection.performEditorAction(navigation(chord, info.imeOptions) ?: return false)
             }
             return true
         }
-        val node = ax.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
-        if (!node.refresh() || node.windowId != target.id || !node.isEnabled || !node.isFocused ||
-            !node.isEditable || node.isPassword || sensitive(node.inputType)) return false
-        val ime = ax.inputMethod
-        val info = ime?.currentInputEditorInfo
-        if (info != null && (info.packageName != node.packageName?.toString() || sensitive(info.inputType))) return false
-        val connection = if (info != null && ime.currentInputStarted) ime.currentInputConnection else null
-        val existing = if (node.isShowingHintText) "" else node.text?.toString().orEmpty()
+        // Refresh the exact editor observed in the app window. A second global
+        // lookup can return a different node (or nothing) as a keyboard opens.
+        if (!node.refresh() || node.windowId != target.id || node.packageName?.toString() != target.app ||
+            !node.isEnabled || !node.isFocused || !canEdit(node) ||
+            node.isPassword || sensitive(node.inputType)) return false
+        val raw = node.text
+        val existing = if (node.isShowingHintText) "" else raw?.toString().orEmpty()
         val start = minOf(node.textSelectionStart, node.textSelectionEnd)
         val end = maxOf(node.textSelectionStart, node.textSelectionEnd)
-        if (params.optBoolean("require_selection")) {
+        // A visible placeholder is not content. Some search widgets advertise
+        // SET_TEXT but report -1/-1 until the first character is inserted.
+        val empty = node.isShowingHintText || (existing.isEmpty() &&
+            ((start == 0 && end == 0) || (raw != null && start == -1 && end == -1)))
+        val selected = existing.isNotEmpty() && start == 0 && end == existing.length
+        if (guarded) {
             if (params.optBoolean("after_delete")) {
-                if (existing.isNotEmpty()) return false
-            } else if (existing.isEmpty() || start != 0 || end != existing.length) return false
+                if (!empty) return false
+            } else if (!selected) {
+                if (!empty) return false
+                if (chord == "BackSpace" || chord == "Delete") return true
+                if (text == null) return false
+            }
         }
         if (text != null) {
-            if (connection != null) {
+            // A complete field update can return a real acceptance result.
+            // IME commitText is asynchronous and cannot report a dropped edit.
+            val direct = (empty || selected) &&
+                node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SET_TEXT }
+            if (!direct && connection != null) {
                 connection.commitText(text, 1, null)
                 return true
             }
-            // Editors without an IME can still implement ACTION_SET_TEXT. Never
-            // replace unknown or truncated content when selection isn't available.
-            if (start < 0 || end > existing.length || (node.text == null && end != 0)) return false
-            val result = existing.replaceRange(start, end, text)
+            if (!empty && (raw == null || start < 0 || end > existing.length)) return false
+            val result = if (empty) text else existing.replaceRange(start, end, text)
             val ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, result)
             })
-            if (ok && end < existing.length) node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply {
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, start + text.length)
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, start + text.length)
-            })
+            if (ok && !empty && end < existing.length) select(node, start + text.length, start + text.length)
             return ok
         }
-        val chord = params.getString("key")
         if (chord == "ctrl+a") {
+            if (empty || selected) return true
             if (existing.isEmpty()) return false
-            if (connection != null) { connection.performContextMenuAction(android.R.id.selectAll); return true }
-            return node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply {
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
-                putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, existing.length)
-            })
+            if (connection != null && node.actionList.none { it.id == AccessibilityNodeInfo.ACTION_SET_SELECTION }) {
+                connection.performContextMenuAction(android.R.id.selectAll)
+                return true
+            }
+            return select(node, 0, existing.length)
         }
         if (connection == null || info == null) return false
+        if (search(chord, info.imeOptions)) {
+            connection.performEditorAction(EditorInfo.IME_ACTION_SEARCH)
+            return true
+        }
         if (chord.equals("tab", ignoreCase = true)) {
             val action = navigation(chord, info.imeOptions) ?: return false
             connection.performEditorAction(action)
@@ -106,7 +129,8 @@ internal object SkydiveEditor {
             "end" -> KeyEvent.KEYCODE_MOVE_END
             "enter", "return" -> {
                 val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
-                if (action in EditorInfo.IME_ACTION_GO..EditorInfo.IME_ACTION_PREVIOUS) {
+                if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION == 0 &&
+                    action in EditorInfo.IME_ACTION_GO..EditorInfo.IME_ACTION_PREVIOUS) {
                     connection.performEditorAction(action)
                     return true
                 }
@@ -125,4 +149,10 @@ internal object SkydiveEditor {
             connection.sendKeyEvent(KeyEvent(now, now, action, code, 0, meta))
         return true
     }
+
+    private fun select(node: AccessibilityNodeInfo, start: Int, end: Int) =
+        node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply {
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, start)
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, end)
+        })
 }

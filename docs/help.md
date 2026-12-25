@@ -18,6 +18,14 @@ Ember needs a ChatGPT account with [Skydive access](https://openai.com/index/mee
 
 Open Android **Settings → Accessibility**. On Samsung phones, look under **Installed apps**. Choose **Ember Controls** for Ember or **Ember Controls (Dev)** for Ember Dev. Review what the service can do before enabling it. If Ember says the service didn’t connect, return to Ember and tap **Start** again.
 
+**Ember opens YouTube but doesn’t type my search.**
+
+1. Check **••• → About Ember** for version **1.2.1** or later. If you have 1.2.0, [install the update](../README.md#get-started) over your existing copy.
+2. Start a session. Try saying **“Open YouTube and search for beginner guitar lessons.”**
+3. If YouTube opens without a cursor, tap the search box and say **“Type beginner guitar lessons.”** Ask Ember to press Search when you’re ready to submit.
+
+Ember can type only in the current app’s focused field. It won’t type into passwords, unlock the device or approve permission prompts. If you switch apps during a request, repeat it in the intended field.
+
 **My voice isn’t getting through.**
 
 If Ember shows **Microphone muted**, tap **Unmute microphone**. If Android denied microphone access, review **Settings → Apps → Ember → Permissions → Microphone**. For a debug build, select **Ember Dev** instead.

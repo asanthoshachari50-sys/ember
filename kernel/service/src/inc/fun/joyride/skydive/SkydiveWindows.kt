@@ -64,7 +64,7 @@ class SkydiveWindows : AccessibilityService() {
         pill.postDelayed({ if (endAlert === pill) dismissEndAlert() }, durationMs)
     }
 
-    // Some editors offer an Android input connection without exposing a view tree.
+    // Some editors expose an input connection but no editable node, even with a view tree.
     // A new input session retires old pictures, even for two fields in the same window.
     class Binding(val window: Int, val app: String) {
         fun matches(id: Int, pkg: String?, type: Int) =
@@ -80,7 +80,9 @@ class SkydiveWindows : AccessibilityService() {
             super.onStartInput(attribute, restarting)
             val active = SkydiveForeground.active ?: return
             val window = windows.firstOrNull { it.isFocused }
-            binding = if (window != null && window.isActive && attribute.packageName != null)
+            // A search activity can start its keyboard before becoming active.
+            // Check active state at use time, never authorize a background window.
+            binding = if (window?.type == AccessibilityWindowInfo.TYPE_APPLICATION && attribute.packageName != null)
                 Binding(window.id, attribute.packageName) else null
             active.observe()
         }
@@ -103,21 +105,34 @@ class SkydiveWindows : AccessibilityService() {
         val root = focused.root
         // A system window must identify itself through its tree, never a stale editor binding.
         if (focused.type != AccessibilityWindowInfo.TYPE_APPLICATION && root == null) return null
-        val input = if (root == null) {
-            val bound = binding ?: return null
-            val ime = inputMethod ?: return null
-            val info = ime.currentInputEditorInfo ?: return null
-            if (!focused.isActive || !ime.currentInputStarted || ime.currentInputConnection == null ||
-                !bound.matches(focused.id, info.packageName, info.inputType)) return null
-            bound
-        } else null
-        val pkg = root?.packageName?.toString() ?: input?.app ?: return null
-        if (pkg == packageName || !navigationAllowed(focused.type, pkg, root)) return null
+        val input = binding?.takeIf { bound ->
+            val ime = inputMethod ?: return@takeIf false
+            val info = ime.currentInputEditorInfo ?: return@takeIf false
+            focused.type == AccessibilityWindowInfo.TYPE_APPLICATION && focused.isActive &&
+                ime.currentInputStarted && ime.currentInputConnection != null &&
+                bound.matches(focused.id, info.packageName, info.inputType)
+        }
+        val pkg = if (root == null) input?.app else root.packageName?.toString()
+        if (pkg == null || pkg == packageName || !navigationAllowed(focused.type, pkg, root)) return null
+        val keyboard = all.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.id
         val field = root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-        if (field != null && (field.isPassword || SkydiveEditor.sensitive(field.inputType))) return null
-        return Target(focused.id, pkg, all.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.id,
-            field?.takeIf { it.isEditable }, input)
+            ?: if (root != null && (keyboard != null || input != null))
+                findFocus(AccessibilityNodeInfo.FOCUS_INPUT) else null
+        return editorTarget(focused.id, pkg, keyboard, field, input)
     }
+}
+
+// A toolbar or custom search UI can expose a whole hierarchy but no editable
+// child. Only the same active window's verified keyboard can fill that gap.
+internal fun editorTarget(id: Int, app: String, keyboard: Int?, field: AccessibilityNodeInfo?,
+                          input: SkydiveWindows.Binding?): SkydiveWindows.Target? {
+    if (field != null && (field.isPassword || SkydiveEditor.sensitive(field.inputType))) return null
+    val bound = input?.takeIf { it.window == id && it.app == app }
+    if (field == null) return SkydiveWindows.Target(id, app, keyboard, null, bound)
+    val valid = field.windowId == id && field.packageName?.toString() == app && field.isFocused && field.isEnabled
+    val editor = valid && SkydiveEditor.canEdit(field)
+    val custom = valid && field.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
+    return SkydiveWindows.Target(id, app, keyboard, field.takeIf { editor }, bound.takeIf { editor || custom })
 }
 
 // Match specific panel contents because System UI also owns confirmation dialogs.

@@ -1,5 +1,12 @@
 # Ember releases
 
+## 1.2.1
+
+- Fixed typing into search boxes that show a hint but don’t report a cursor position.
+- A focused app can now accept a query through its Android keyboard connection even when its screen has no editable node.
+- The Search key works with keyboard-only search fields. Typing a query by itself never submits it.
+- Spaces, punctuation and non-Latin characters work when the agent sends them as individual characters.
+
 ## 1.2.0
 
 - Agent messages appear at the top center in larger, semibold type. Adjust the size from **••• → Agent text size** before or during a session.

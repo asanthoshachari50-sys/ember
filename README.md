@@ -6,15 +6,15 @@
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.2.0.apk"><img src="docs/download.svg" width="288" alt="Download Ember 1.2.0 Android APK"></a><br>
-  <sub>Ember Dev 1.2.0 · 28 MB · Android 13+ · <a href="https://github.com/asanthoshachari50-sys/ember/blob/downloads/SHA256SUMS.txt">SHA-256</a></sub>
+  <a href="https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.2.1.apk"><img src="docs/download.svg" width="288" alt="Download Ember 1.2.1 Android APK"></a><br>
+  <sub>Ember Dev 1.2.1 · 28 MB · Android 13+ · <a href="https://github.com/asanthoshachari50-sys/ember/blob/downloads/SHA256SUMS.txt">SHA-256</a></sub>
 </p>
 
 <p align="center">
   <a href="#get-started"><strong>Get started</strong></a> ·
   <a href="docs/screens/README.md">Screens</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="CHANGELOG.md">v1.2.0</a>
+  <a href="CHANGELOG.md">v1.2.1</a>
 </p>
 
 # About Ember
@@ -27,7 +27,7 @@ Orange [status messages](docs/screens/README.md#agent-messages) sit at the top c
 
 You’ll need a phone running **Android 13 or later** on a 32-bit or 64-bit ARM processor and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
 
-1. [Download the Android APK](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.2.0.apk). Open **Files → Downloads → Ember-1.2.0.apk** and tap **Install**. This signed development build installs as **Ember Dev**.
+1. [Download the Android APK](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.2.1.apk). Open **Files → Downloads → Ember-1.2.1.apk** and tap **Install**. This signed development build installs as **Ember Dev**.
 2. Drag the orange dot across the pouch, tap **Next** and sign in with ChatGPT.
 3. Tap **Enable app access**. Review the Android Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)**.
 4. Tap **Start** and review the microphone and screen-sharing prompts. When you see **Listening**, try saying **“Show me my next alarm.”**

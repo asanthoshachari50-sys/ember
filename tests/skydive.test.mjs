@@ -579,6 +579,34 @@ test('structured text preserves newlines and Unicode in one literal insertion', 
   }
 });
 
+test('live search waits for focus, types one Unicode query and submits on a new observation', async () => {
+  const frames = [video(1),video(2,8),video(3,8)];
+  const {stream,calls} = await live({skydive_frame:() => frames.shift()});
+  await stream.next({video:true});
+  await stream.receive(commands(0, ready('aim',move(92,55)),ready('search',click)));
+  await stream.next({video:true});
+  const text = 'తెలుగు songs ☀️';
+  await stream.receive(commands(1,ready('query',{type:'computer.text',text},2)));
+  const old = await stream.receive(commands(2,ready('repeat',{type:'computer.text',text},2)));
+  assert.equal(old.results[0].code,'stale_context');
+  await stream.next({video:true});
+  await stream.receive(commands(3,ready('submit',{type:'computer.press',key:'Enter'},3)));
+  assert.deepEqual(calls.filter(c=>['type_text','press_key'].includes(c.op)).map(({op,params:p}) =>
+    [op,p.input_window,p.key ?? p.text]), [['type_text',8,text],['press_key',8,'Enter']]);
+  await stream.stop();
+});
+
+test('live literal keys keep spaces and non-Latin characters out of command syntax', async () => {
+  const {stream,calls} = await live();
+  const keys = [{character:'?'},{key:'Space'},{character:'త'},{character:'🧡'}];
+  for (const [i,key] of keys.entries()) {
+    await stream.next({video:true});
+    await stream.receive(commands(i,ready('literal'+i,{type:'computer.press',...key},i+1)));
+  }
+  assert.deepEqual(calls.filter(c=>c.op==='type_text').map(c=>c.params.text),['?',' ','త','🧡']);
+  await stream.stop();
+});
+
 test('a typing preview cannot become input without a matching ready command', async () => {
   for (const command of [undefined, {type:'computer.press',key:'Return'}]) {
     const {stream, calls} = await setup({skydive_frame:() => video(1)});

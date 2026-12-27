@@ -24,11 +24,29 @@
         <item>“Find the search button”</item>
         <item>“Scroll down a little”</item>
         <item>“Show me my next alarm”</item>
+        <item>“Open WhatsApp”</item>
+        <item>“Type I’m on my way”</item>
+        <item>“Open the phone dialer”</item>
     </string-array>
     <string name="sharing_elapsed" formatted="false">Sharing screen  ·  %s</string>
     <string name="sharing_elapsed_large" formatted="false">Sharing screen\n%s</string>
+    <string name="approval_title">Allow app control?</string>
+    <string name="approval_duration">THIS SESSION ONLY  ·  UP TO 10 MIN</string>
+    <string name="approval_control">Ember can open apps, type, send messages and start calls without asking again. This applies across supported apps.</string>
+    <string name="approval_privacy">Your screen and microphone are shared with OpenAI. Visible WhatsApp chats, other messages and notifications may be included.</string>
+    <string name="approval_stop">Tap Stop or lock your phone to end access.</string>
+    <string name="approval_allow">Allow for this session</string>
+    <string name="approval_cancelled">Access canceled. Nothing was shared.</string>
+    <string name="approval_expired">Approval expired. Tap Start to try again.</string>
+    <string name="start_in">Start in</string>
+    <string name="start_home">Home screen</string>
+    <string name="start_whatsapp" translatable="false">WhatsApp</string>
+    <string name="start_business" translatable="false">WhatsApp Business</string>
+    <string name="start_messages">Messages</string>
+    <string name="start_phone">Phone</string>
+    <string name="start_unavailable">Couldn’t open %1$s. Choose another starting screen.</string>
     <string name="sharing_title">How sharing works</string>
-    <string name="sharing_detail">After you approve screen sharing, Ember shares your screen and microphone with OpenAI. With Accessibility enabled, Ember can tap, scroll and type for you.\n\nMuting pauses the microphone. Screen sharing and app control stay on.\n\nTap Stop or lock your phone to end the session. Sessions end automatically after 10 minutes.</string>
+    <string name="sharing_detail">After you approve screen sharing, Ember shares your screen and microphone with OpenAI. Visible messages and notifications may be included. With Accessibility enabled, Ember can open apps, type, send messages and start calls. Your approval applies only to this session.\n\nMuting pauses the microphone. Screen sharing and app control stay on.\n\nTap Stop or lock your phone to end the session. Sessions end automatically after 10 minutes.</string>
     <string name="starting">Starting…</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>

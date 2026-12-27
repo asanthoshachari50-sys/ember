@@ -80,6 +80,25 @@ class SearchInputTest {
         assertTrue(connection.actions.isEmpty())
     }
 
+    @Test fun typingIntoAChatDraftDoesNotTriggerTheSendAction() {
+        val draft = "I’m on my way 👋"
+        val chat = "com.whatsapp"
+        keyboard.editor.packageName = chat
+        keyboard.editor.imeOptions = EditorInfo.IME_ACTION_SEND
+        field.packageName = chat
+        field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        field.text = "Message"
+        field.isShowingHintText = true
+        val entry = EditText(RuntimeEnvironment.getApplication())
+        shadowOf(field).setOnPerformActionListener { action, args -> entry.performAccessibilityAction(action, args) }
+        val target = editorTarget(id, chat, 90, field, SkydiveWindows.Binding(id, chat))!!
+        assertTrue(SkydiveEditor.apply(ime, target, JSONObject(), draft))
+        assertEquals(draft, entry.text.toString())
+        assertEquals(listOf(AccessibilityNodeInfo.ACTION_SET_TEXT), shadowOf(field).performedActions)
+        assertTrue(connection.actions.isEmpty())
+        assertTrue(connection.edits.isEmpty())
+    }
+
     @Test fun emptyEditorAcceptsSelectAllDeleteAndOneInsertionWithoutAKeyboard() {
         val input = EditText(RuntimeEnvironment.getApplication())
         field.text = ""

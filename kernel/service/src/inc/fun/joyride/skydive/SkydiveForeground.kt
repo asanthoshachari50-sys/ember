@@ -13,6 +13,7 @@ import android.widget.Toast
 import inc.`fun`.joyride.MainActivity
 import inc.`fun`.joyride.R
 import inc.`fun`.joyride.StartWidget
+import inc.`fun`.joyride.StartScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
@@ -58,7 +59,12 @@ class SkydiveForeground : android.app.Service() {
         val projection = intent?.getParcelableExtra("projection", Intent::class.java)
         val task = intent?.getStringExtra("task")
         val access = SkydiveWindows.instance
-        if (access == null || task == null || projection == null) { stopSelf(); return START_NOT_STICKY }
+        val startIn = intent?.let(StartScreen::from)
+        if (access == null || task == null || projection == null || startIn == null ||
+            getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         ax = access
         ax.dismissEndAlert()
         val manager = getSystemService(NotificationManager::class.java)!!
@@ -81,7 +87,18 @@ class SkydiveForeground : android.app.Service() {
             gesture = SkydiveGesture(ax, screen, controls!!, timing.getJSONObject("input").getLong("skydiveHoldMs"))
             MainActivity.update(getString(R.string.connecting))
             StartWidget.refresh(this)
-            check(ax.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
+            if (startIn == StartScreen.HOME) {
+                check(ax.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
+            } else {
+                // Open only the local choice, after both approvals. Do not fall
+                // back to sharing another screen if the requested app is absent.
+                try {
+                    ax.startActivity(startIn.launchIntent(ax) ?: throw ActivityNotFoundException())
+                } catch (_: RuntimeException) {
+                    end(getString(R.string.start_unavailable, getString(startIn.label)))
+                    return START_NOT_STICKY
+                }
+            }
             peer = SkydivePeer(this, task, projection, captureSize()).also { it.start() }
             main.postDelayed(deadline, handshake.toLong())
             main.postDelayed({ end(getString(R.string.pill_timeout), timedOut = true) },

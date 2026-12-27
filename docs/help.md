@@ -12,6 +12,26 @@ Look for **Ember Dev** if you followed the [debug build instructions](developmen
 
 Ember needs a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region. If you have access through another account, tap **Switch account or workspace**.
 
+## Messages and calls
+
+**What does “Allow for this session” cover?**
+
+Ember can use the visible controls in supported apps to open a chat, type, tap Send or start a call. Approval applies across apps for the current session. Choosing **Start in → WhatsApp** picks the first screen only. Messages, notifications and any other visible information may be shared with OpenAI. If you don’t want that, choose **Cancel** before sharing.
+
+**How can I check a message before sending?**
+
+1. Tap **Start**, select a messaging app, review access and tap **Allow for this session**.
+2. Approve Android’s prompts. Try asking **“Open my chat with Alex and type I’m on my way. Leave it as a draft.”**
+3. Review the recipient and message yourself. If correct, ask Ember to send it or tap Send yourself.
+
+**How do I start a call?**
+
+Choose **Phone** to open the dialer, or choose **WhatsApp** for an in-app call. Ask Ember to find the contact. Check the name and number before asking it to tap the call button. Android and individual apps can require you to confirm, unlock a chat or grant permissions yourself. Microphone availability during a call depends on Android and the calling app.
+
+**How do I end access?**
+
+Tap **Stop**, tap the session notification or lock your phone. Stopping Ember doesn’t hang up an ongoing call or undo a sent message. Muting only pauses Ember’s microphone. A session ends after ten minutes and a new session always needs fresh approval. If you wait more than two minutes at the Android prompts, start again.
+
 ## Phone controls
 
 **I can’t find Ember in Accessibility.**

@@ -3,6 +3,7 @@ package inc.`fun`.joyride
 import android.Manifest
 import android.animation.ValueAnimator
 import android.app.AlertDialog
+import android.app.KeyguardManager
 import android.app.StatusBarManager
 import android.content.*
 import android.content.pm.ApplicationInfo
@@ -29,6 +30,7 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.ViewModelProvider
 import androidx.browser.auth.AuthTabIntent
 import androidx.browser.customtabs.CustomTabsClient
 import inc.`fun`.joyride.art.*
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
     // A service can still be enabled while Android is rebinding it after an update.
     private val controlsEnabled get() = connected || isServiceEnabled(contentResolver, controls)
     private val controlsWait = ControlsWait()
+    private val approval by lazy { ViewModelProvider(this)[SessionApproval::class.java] }
     private val main = Handler(Looper.getMainLooper())
     private val reconnectTimeout = Runnable { refresh() }
     private val back = OnBackInvokedCallback { goBack() }
@@ -98,6 +101,10 @@ class MainActivity : ComponentActivity() {
         accessDenied = savedInstanceState?.getBoolean("accessDenied") == true
         widgetStart = savedInstanceState?.getBoolean("widgetStart") ?: isWidgetStart(intent)
         val saved = savedInstanceState?.getString("page")?.let(Page::valueOf)
+        // Never restore a grant from a Bundle or a launcher intent. If Android
+        // killed the process during a permission prompt, a fresh tap is needed.
+        if (pendingStart && saved == Page.HOME && controlsWait.deadline == 0L &&
+            !approval.reviewing && !approval.valid()) pendingStart = false
         show(when {
             live -> Page.HOME
             saved != null -> saved
@@ -176,6 +183,7 @@ class MainActivity : ComponentActivity() {
     private fun refresh() {
         if (page == Page.HOME && denialPending && !live) {
             denialPending = false
+            approval.reset()
             accessDenied = true
             widgetStart = false
             pendingStart = false
@@ -190,6 +198,7 @@ class MainActivity : ComponentActivity() {
         if ((page == Page.ACCESS || page == Page.HOME) && !login.signedIn && !live) {
             pendingStart = false
             controlsWait.deadline = 0L
+            approval.reset()
             return show(Page.SIGN_IN)
         }
         if (page == Page.ACCESS && (accessStep != AccessStep.INTRO || pendingStart) && controlsEnabled) return finishSetup()
@@ -225,13 +234,16 @@ class MainActivity : ComponentActivity() {
                     when (controlsWait.advance(SystemClock.uptimeMillis(), connected, controlsEnabled)) {
                         ControlsWait.Result.ENABLE -> return show(Page.ACCESS)
                         ControlsWait.Result.WAIT -> main.postAtTime(reconnectTimeout, controlsWait.deadline)
-                        ControlsWait.Result.READY -> requestVoicePermissions()
+                        ControlsWait.Result.READY -> approval.request()
                         ControlsWait.Result.TIMEOUT -> {
                             pendingStart = false
                             message = getString(R.string.controls_timeout)
                         }
                         ControlsWait.Result.IDLE -> Unit
                     }
+                }
+                if (pendingStart && approval.reviewing && visible.value === this && dialog?.isShowing != true) {
+                    reviewSession()
                 }
                 val status = if (controlsWait.deadline != 0L) getString(R.string.controls_wait) else message
                 val session = SkydiveForeground.active
@@ -501,9 +513,33 @@ class MainActivity : ComponentActivity() {
         if (page != Page.HOME || accessDenied || signing || live || pendingStart) return
         message = ""
         if (!login.signedIn) return show(Page.SIGN_IN)
+        approval.reset()
         pendingStart = true
         controlsWait.begin(SystemClock.uptimeMillis())
         refresh()
+    }
+
+    private fun reviewSession() {
+        dialog = sessionReview(allow = { choice ->
+            if (!pendingStart || !approval.reviewing) return@sessionReview
+            if (live || visible.value !== this || !login.signedIn || !connected ||
+                getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false) {
+                cancelStart(R.string.approval_cancelled)
+                return@sessionReview
+            }
+            val available = try {
+                choice == StartScreen.HOME || choice.launchIntent(this) != null
+            } catch (_: SecurityException) { false }
+            if (!available) {
+                Toast.makeText(this, getString(R.string.start_unavailable, getString(choice.label)),
+                    Toast.LENGTH_LONG).show()
+                refresh()
+                return@sessionReview
+            }
+            if (approval.allow(choice)) requestVoicePermissions()
+        }, cancel = {
+            if (approval.reviewing && !isDestroyed) cancelStart(R.string.approval_cancelled)
+        }).also { it.show() }
     }
 
     private fun requestVoicePermissions() {
@@ -518,12 +554,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun cancelStart(reason: Int) {
+        approval.reset()
         pendingStart = false
         message = getString(reason)
         refresh()
     }
 
     private fun share() {
+        if (!approval.valid()) return cancelStart(R.string.approval_expired)
         val manager = getSystemService(MediaProjectionManager::class.java)
             ?: return cancelStart(R.string.sharing_unavailable)
         try {
@@ -541,14 +579,18 @@ class MainActivity : ComponentActivity() {
     private val screenPrompt = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (!pendingStart) return@registerForActivityResult
         pendingStart = false
+        val choice = approval.consume()
         val projection = result.data
         if (!live && login.signedIn) {
             when {
                 result.resultCode != RESULT_OK || projection == null -> message = getString(R.string.sharing_cancelled)
+                choice == null || getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false ->
+                    message = getString(R.string.approval_expired)
                 !connected -> message = getString(R.string.controls_timeout)
                 else -> try {
                     startForegroundService(Intent(this, SkydiveForeground::class.java)
-                        .putExtra("projection", projection).putExtra("task", ""))
+                        .putExtra("projection", projection).putExtra("task", "")
+                        .putExtra(StartScreen.EXTRA, choice.name))
                 } catch (_: SecurityException) {
                     message = getString(R.string.sharing_unavailable)
                 } catch (_: IllegalStateException) {

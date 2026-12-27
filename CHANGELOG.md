@@ -1,5 +1,11 @@
 # Ember releases
 
+## 1.3.0
+
+- Review app control before each session, including when starting from the home widget or Quick Settings. Cancel to keep screen sharing and control off.
+- Choose a starting screen from Home, WhatsApp, WhatsApp Business, Messages or Phone. No recipient, message or phone number is supplied at launch.
+- See what can be shared with OpenAI and how to end a session. The approval is used once and is never saved as a permanent preference.
+
 ## 1.2.1
 
 - Fixed typing into search boxes that show a hint but don’t report a cursor position.

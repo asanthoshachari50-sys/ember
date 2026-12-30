@@ -24,6 +24,8 @@
         <item>“Find the search button”</item>
         <item>“Scroll down a little”</item>
         <item>“Show me my next alarm”</item>
+        <item>“Search YouTube for cooking tips”</item>
+        <item>“Find a café nearby”</item>
         <item>“Open WhatsApp”</item>
         <item>“Type I’m on my way”</item>
         <item>“Open the phone dialer”</item>
@@ -38,7 +40,12 @@
     <string name="approval_allow">Allow for this session</string>
     <string name="approval_cancelled">Access canceled. Nothing was shared.</string>
     <string name="approval_expired">Approval expired. Tap Start to try again.</string>
+    <string name="type_focus_hint">Tap the text field, then ask me to type again.</string>
+    <string name="type_edit_hint">Check the text and cursor before trying again.</string>
     <string name="start_in">Start in</string>
+    <string name="start_youtube" translatable="false">YouTube</string>
+    <string name="start_maps" translatable="false">Google Maps</string>
+    <string name="start_browser">Browser</string>
     <string name="start_home">Home screen</string>
     <string name="start_whatsapp" translatable="false">WhatsApp</string>
     <string name="start_business" translatable="false">WhatsApp Business</string>

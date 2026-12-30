@@ -186,7 +186,16 @@ class SkydiveForeground : android.app.Service() {
             when (method) {
                 "skydive_label" -> done(controls?.announce(p.getString("text")) == true)
                 "skydive_ink" -> done(controls?.draw(p, w, h) == true)
-                "type_text" -> done(SkydiveEditor.apply(ax.inputMethod, window, p, p.getString("text")))
+                "type_text" -> {
+                    val accepted = SkydiveEditor.apply(ax.inputMethod, window, p, p.getString("text"))
+                    if (!accepted && active === this && target == window) {
+                        // Local advice only. Never show the supplied text or retry an uncertain edit.
+                        val hint = if (window.editor == null && window.input == null)
+                            R.string.type_focus_hint else R.string.type_edit_hint
+                        controls?.announce(getString(hint))
+                    }
+                    done(accepted)
+                }
                 "press_key" -> done(when (p.getString("key").lowercase()) {
                     "back","esc","escape","browser_back","browserback","alt+left" ->
                         ax.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)

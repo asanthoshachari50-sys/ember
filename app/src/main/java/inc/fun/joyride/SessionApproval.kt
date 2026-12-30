@@ -11,7 +11,10 @@ internal enum class StartScreen(val label: Int) {
     WHATSAPP(R.string.start_whatsapp),
     BUSINESS(R.string.start_business),
     MESSAGES(R.string.start_messages),
-    PHONE(R.string.start_phone);
+    PHONE(R.string.start_phone),
+    YOUTUBE(R.string.start_youtube),
+    MAPS(R.string.start_maps),
+    BROWSER(R.string.start_browser);
 
     fun launchIntent(context: Context): Intent? = when (this) {
         HOME -> null
@@ -19,6 +22,9 @@ internal enum class StartScreen(val label: Int) {
         BUSINESS -> context.packageManager.getLaunchIntentForPackage("com.whatsapp.w4b")
         MESSAGES -> Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MESSAGING)
         PHONE -> Intent(Intent.ACTION_DIAL)
+        YOUTUBE -> context.packageManager.getLaunchIntentForPackage("com.google.android.youtube")
+        MAPS -> context.packageManager.getLaunchIntentForPackage("com.google.android.apps.maps")
+        BROWSER -> Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
     }?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     companion object {

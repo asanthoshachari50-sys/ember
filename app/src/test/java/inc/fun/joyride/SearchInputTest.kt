@@ -138,6 +138,27 @@ class SearchInputTest {
         assertEquals(1, connection.actions.size)
     }
 
+    @Test fun plainKeyWorksInKeyboardOnlySearchWithoutSubmittingOrBypassingGuards() {
+        val active = editorTarget(id, APP, 90, null, binding)!!
+        assertTrue(SkydiveEditor.apply(ime, active, key("A"), null))
+        assertTrue(SkydiveEditor.apply(ime, active, key("9"), null))
+        assertFalse(SkydiveEditor.apply(ime, active, key("b").put("require_selection", true), null))
+        assertFalse(SkydiveEditor.apply(ime, active, key("ctrl+q"), null))
+        keyboard.editor.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        assertFalse(SkydiveEditor.apply(ime, active, key("c"), null))
+        assertEquals(listOf("A", "9"), connection.edits)
+        assertTrue(connection.actions.isEmpty())
+    }
+
+    @Test fun singleLetterCanUseAnEmptySearchFieldWithoutAKeyboard() {
+        val input = EditText(RuntimeEnvironment.getApplication())
+        field.text = ""
+        shadowOf(field).setOnPerformActionListener { action, args -> input.performAccessibilityAction(action, args) }
+        assertTrue(SkydiveEditor.apply(null, target(), key("M"), null))
+        assertEquals("M", input.text.toString())
+        assertEquals(1, shadowOf(field).performedActions.size)
+    }
+
     @Test fun sameWindowTextConnectionCanHandleACustomEditorButNotAnOrdinaryButton() {
         field.isEditable = false
         field.removeAction(AccessibilityAction.ACTION_SET_TEXT)

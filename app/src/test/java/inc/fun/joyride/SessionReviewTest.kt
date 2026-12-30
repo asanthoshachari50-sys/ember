@@ -84,6 +84,13 @@ class SessionReviewTest {
         assertTrue(sms.selector!!.hasCategory(Intent.CATEGORY_APP_MESSAGING))
         assertNull(sms.data)
         assertNull(sms.extras)
+        val browser = StartScreen.BROWSER.launchIntent(app)!!
+        assertEquals(Intent.ACTION_MAIN, browser.action)
+        assertTrue(browser.selector!!.hasCategory(Intent.CATEGORY_APP_BROWSER))
+        assertNull(browser.data)
+        assertNull(browser.extras)
+        assertNull(StartScreen.MAPS.launchIntent(app))
+        assertNull(StartScreen.YOUTUBE.launchIntent(app))
         assertNull(StartScreen.WHATSAPP.launchIntent(app))
         assertNull(StartScreen.BUSINESS.launchIntent(app))
         assertNull(StartScreen.from(Intent()))
@@ -92,9 +99,12 @@ class SessionReviewTest {
             assertEquals(screen, StartScreen.from(Intent().putExtra(StartScreen.EXTRA, screen.name)))
     }
 
-    @Test fun bothWhatsAppChoicesOpenOnlyTheMatchingLauncher() {
+    @Test fun installedAppChoicesOpenOnlyTheMatchingLauncher() {
         val pm = shadowOf(app.packageManager)
-        val launchers = mapOf(StartScreen.WHATSAPP to "com.whatsapp", StartScreen.BUSINESS to "com.whatsapp.w4b")
+        val launchers = mapOf(
+            StartScreen.WHATSAPP to "com.whatsapp", StartScreen.BUSINESS to "com.whatsapp.w4b",
+            StartScreen.YOUTUBE to "com.google.android.youtube", StartScreen.MAPS to "com.google.android.apps.maps"
+        )
         for (pkg in launchers.values) {
             val launcher = ComponentName(pkg, "$pkg.TestLauncher")
             pm.addActivityIfNotPresent(launcher)

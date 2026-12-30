@@ -10,6 +10,8 @@ import org.json.JSONObject
 
 /** Commit one edit to the focused editor. Never use the clipboard or retry an uncertain edit. */
 internal object SkydiveEditor {
+    private const val plainKeys = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
     fun sensitive(type: Int) = when (type and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION)) {
         0x81, 0x91, 0xe1, 0x12 -> true // password, visible password, web password, numeric password
         else -> false
@@ -42,6 +44,9 @@ internal object SkydiveEditor {
     fun apply(ime: InputMethod?, target: SkydiveWindows.Target, params: JSONObject, text: String?): Boolean {
         if (text != null && (text.isEmpty() || text.length > 8192)) return false
         val chord = if (text == null) params.getString("key") else ""
+        // A single physical letter may arrive as a key rather than text.
+        // Apply the same editor, selection and password checks in either form.
+        val insertion = text ?: chord.takeIf { it.length == 1 && it[0] in plainKeys }
         val guarded = params.optBoolean("require_selection")
         val info = ime?.currentInputEditorInfo?.takeIf { ime.currentInputStarted }
         if (info != null && (info.packageName != target.app || sensitive(info.inputType))) return false
@@ -52,7 +57,7 @@ internal object SkydiveEditor {
             if (guarded || connection == null || info == null ||
                 !binding.matches(target.id, info.packageName, info.inputType)) return false
             when {
-                text != null -> connection.commitText(text, 1, null)
+                insertion != null -> connection.commitText(insertion, 1, null)
                 search(chord, info.imeOptions) -> connection.performEditorAction(EditorInfo.IME_ACTION_SEARCH)
                 else -> connection.performEditorAction(navigation(chord, info.imeOptions) ?: return false)
             }
@@ -78,24 +83,24 @@ internal object SkydiveEditor {
             } else if (!selected) {
                 if (!empty) return false
                 if (chord == "BackSpace" || chord == "Delete") return true
-                if (text == null) return false
+                if (insertion == null) return false
             }
         }
-        if (text != null) {
+        if (insertion != null) {
             // A complete field update can return a real acceptance result.
             // IME commitText is asynchronous and cannot report a dropped edit.
             val direct = (empty || selected) &&
                 node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SET_TEXT }
             if (!direct && connection != null) {
-                connection.commitText(text, 1, null)
+                connection.commitText(insertion, 1, null)
                 return true
             }
             if (!empty && (raw == null || start < 0 || end > existing.length)) return false
-            val result = if (empty) text else existing.replaceRange(start, end, text)
+            val result = if (empty) insertion else existing.replaceRange(start, end, insertion)
             val ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
                 putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, result)
             })
-            if (ok && !empty && end < existing.length) select(node, start + text.length, start + text.length)
+            if (ok && !empty && end < existing.length) select(node, start + insertion.length, start + insertion.length)
             return ok
         }
         if (chord == "ctrl+a") {
@@ -136,11 +141,7 @@ internal object SkydiveEditor {
                 }
                 KeyEvent.KEYCODE_ENTER
             }
-            else -> {
-                if (!chord.matches(Regex("[a-zA-Z0-9]"))) return false
-                connection.commitText(chord, 1, null)
-                return true
-            }
+            else -> return false
         }
         val meta = (if ("ctrl+" in chord) KeyEvent.META_CTRL_ON else 0) or
             (if ("shift+" in chord) KeyEvent.META_SHIFT_ON else 0)

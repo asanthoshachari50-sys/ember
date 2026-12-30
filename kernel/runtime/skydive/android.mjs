@@ -1,6 +1,6 @@
 // Android end of a live computer-use session. The transport owns delivery and may
 // request one frame while executing a command. Never replay an input.
-import {InvalidCommand, commandEvents, desktopCommand, desktopInk, editorKey} from './commands.mjs';
+import {InvalidCommand, commandEvents, desktopCommand, desktopInk, editorKey, literalPress} from './commands.mjs';
 import timers from 'node:timers/promises';
 import timing from './timing.json' with {type:'json'};
 
@@ -281,11 +281,8 @@ export async function openSkydive(app, call, signal, task, onFailure, retainDisp
     // A voice turn may deliver a literal character or the Space key instead
     // of a whole text command. Use the same selection and freshness checks.
     if (foreground && !keyboard && !drag && body.type === 'computer.press') {
-      const {character, key} = body;
-      if (key == null && typeof character === 'string' && /^[^\p{Cc}\p{Cs}]$/u.test(character))
-        body = {type:'computer.text', text:character};
-      else if (character == null && typeof key === 'string' && /^space(bar)?$/i.test(key))
-        body = {type:'computer.text', text:' '};
+      const text = literalPress(body);
+      if (text && (body.key == null || text === ' ')) body = {type:'computer.text', text};
     }
     if (!keyboard && body.type !== 'computer.text') edit = undefined;
     if (edit?.finished && body.type !== 'computer.release') edit = undefined;
@@ -434,7 +431,8 @@ export async function openSkydive(app, call, signal, task, onFailure, retainDisp
     pictures.clear();
     inputEpoch++;
     resample = true;
-  } : undefined, () => drag ? 'held' : modifiers.length ? 'editing' : undefined);
+  } : undefined, () => drag ? 'held' : modifiers.length ? 'editing' : undefined,
+  () => foreground && !drag && !modifiers.length);
   async function receive(event, report, skip = false) {
     active();
     try { return await events.receive(event, report, skip); }

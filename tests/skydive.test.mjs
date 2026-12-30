@@ -607,6 +607,66 @@ test('live literal keys keep spaces and non-Latin characters out of command synt
   await stream.stop();
 });
 
+test('one spoken spelling keeps every literal and reports each key without submitting', async () => {
+  const {stream,calls} = await live();
+  await stream.next({video:true});
+  const keys = [{key:'H'}, {character:'i'}, {key:'Spacebar'}, {character:'త'}, {character:'🧡'}, {character:'!'}];
+  const presses = keys.map((key,i) => ready('letter'+i,{type:'computer.press',...key}));
+  const receipts = [];
+  await stream.receive(commands(0,...presses,ready('send',{type:'computer.press',key:'Enter'})),
+    result => receipts.push(result));
+  assert.deepEqual(receipts.slice(0,-1),presses.map(({command_id}) => ({command_id,status:'succeeded'})));
+  assert.deepEqual(receipts.at(-1),{command_id:'send',status:'skipped',code:'stale_context'});
+  assert.deepEqual(calls.filter(c => c.op === 'type_text').map(c => c.params.text),['Hi త🧡!']);
+  assert.equal(calls.some(c => c.op === 'press_key'),false);
+  await stream.stop();
+});
+
+test('spelled replacement stays guarded and a rejected field is never retried', async () => {
+  const {stream,calls} = await live({type_text:() => false});
+  await stream.next({video:true});
+  const result = await stream.receive(commands(0,
+    ready('all',{type:'computer.hotkey',name:'select_all'}),
+    ready('first',{type:'computer.press',character:'O'}),
+    ready('second',{type:'computer.press',character:'K'})));
+  assert.deepEqual(result.results.map(r => r.status),['succeeded','skipped','skipped']);
+  const inserts = calls.filter(c => c.op === 'type_text');
+  assert.equal(inserts.length,1);
+  assert.equal(inserts[0].params.text,'OK');
+  assert.equal(inserts[0].params.require_selection,true);
+  await stream.stop();
+});
+
+test('letters never join across observations, shortcuts or ambiguous presses', async () => {
+  for (const boundary of [
+    ready('other',{type:'computer.press',character:'Z'},2),
+    ready('hotkey',{type:'computer.press',key:'ctrl+a'}),
+    ready('ambiguous',{type:'computer.press',key:'Tab',character:'Y'}),
+    ready('control',{type:'computer.press',character:'\n'}),
+    ready('whole',{type:'computer.text',text:'do not join'}),
+  ]) {
+    const {stream,calls} = await live();
+    await stream.next({video:true});
+    await stream.next({video:true});
+    await stream.receive(commands(0,ready('one',{type:'computer.press',character:'a'}),
+      ready('two',{type:'computer.press',character:'b'}),boundary,
+      ready('after',{type:'computer.press',character:'c'})));
+    assert.deepEqual(calls.filter(c => c.op === 'type_text').map(c => c.params.text),['ab']);
+    await stream.stop();
+  }
+});
+
+test('holding a modifier never turns consecutive shortcuts into text', async () => {
+  const {stream,calls} = await live();
+  await stream.next({video:true});
+  await stream.receive(commands(0,ready('hold',{type:'computer.hold',key:'cmd'}),
+    ready('all',{type:'computer.press',character:'a'}),ready('copy',{type:'computer.press',character:'c'}),
+    ready('up',{type:'computer.release'})));
+  assert.deepEqual(calls.filter(c => c.op === 'press_key').map(c => c.params.key),['ctrl+a','ctrl+c']);
+  assert.equal(calls.some(c => c.op === 'type_text'),false);
+  await stream.stop();
+});
+
 test('a typing preview cannot become input without a matching ready command', async () => {
   for (const command of [undefined, {type:'computer.press',key:'Return'}]) {
     const {stream, calls} = await setup({skydive_frame:() => video(1)});

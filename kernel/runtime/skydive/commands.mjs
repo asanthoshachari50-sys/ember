@@ -139,7 +139,19 @@ export function desktopCommand(command, cursor, frame) {
   throw new InvalidCommand('Unsupported or invalid desktop command');
 }
 
-export function commandEvents(execute, stop, resetCursor, endVoiceTurn, holding) {
+// Only plain presses can be combined. A named action, chord or ambiguous
+// event must still go through its own decoder. Keep one scalar per press.
+export function literalPress(command) {
+  if (command?.type !== 'computer.press' || command.button != null || command.name != null) return;
+  const {key, character} = command;
+  if (key == null && typeof character === 'string' && /^[^\p{Cc}\p{Cs}]$/u.test(character))
+    return character;
+  if (character != null || typeof key !== 'string') return;
+  if (/^space(bar)?$/i.test(key)) return ' ';
+  if (/^[a-z0-9]$/i.test(key)) return key;
+}
+
+export function commandEvents(execute, stop, resetCursor, endVoiceTurn, holding, canJoinPresses) {
   let lastBatch, serial = 0, busy = false, check, revision = 0;
   let tail, waiting = 0;
   const deferredReports = [];
@@ -338,7 +350,8 @@ export function commandEvents(execute, stop, resetCursor, endVoiceTurn, holding)
       finally { await released; }
     }
     try {
-      for (const {id, command, stamp, terminal} of ready) {
+      for (let index = 0; index < ready.length; index++) {
+        const {id, command, stamp, terminal} = ready[index];
         if (command?.type === 'computer.hold') queuedHolds.delete(id);
         const previousTap = tap;
         tap = undefined;
@@ -364,13 +377,29 @@ export function commandEvents(execute, stop, resetCursor, endVoiceTurn, holding)
           acknowledge(id, 'skipped');
           continue;
         }
-        const result = await execute(command, ++serial, stamp, previousTap);
+        // A voice keyboard can spell a word in one batch. The first edit
+        // spends the picture, so commit adjacent letters in one insertion.
+        // Never buffer across batches or fold in Enter, Send or a shortcut.
+        const first = index;
+        let body = command;
+        if (command.type === 'computer.press' && canJoinPresses?.()) {
+          let text = literalPress(command);
+          while (text && ready[index + 1]?.stamp === stamp) {
+            const next = literalPress(ready[index + 1].command);
+            if (!next) break;
+            text += next;
+            index++;
+          }
+          if (index !== first) body = {type:'computer.text', text};
+        }
+        const result = await execute(body, ++serial, stamp, previousTap);
         tap = result.tap;
         if (result.yielded) { await finish(id); break; }
         if (command.type === 'computer.scroll' && !result.noop) wheel.add(stamp);
         // Commit a result before attempting the next update. A later
         // unsupported command must not erase an already executed action.
-        acknowledge(id, result.invalid ? 'failed' : result.interrupted ? 'skipped' : 'succeeded');
+        const status = result.invalid ? 'failed' : result.interrupted ? 'skipped' : 'succeeded';
+        for (let i = first; i <= index; i++) acknowledge(ready[i].id, status);
       }
       // Only the line-based local viewer needs a batch return value.
       if (!report) return {type:'computer.command.results', results, held_modifiers:[]};

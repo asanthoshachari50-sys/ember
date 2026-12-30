@@ -1,7 +1,7 @@
 name: Android checks
 on:
   push:
-    branches: [main, improve-voice-typing]
+    branches: [main]
   pull_request:
     branches: [main]
 

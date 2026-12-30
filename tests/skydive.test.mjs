@@ -667,6 +667,33 @@ test('holding a modifier never turns consecutive shortcuts into text', async () 
   await stream.stop();
 });
 
+test('a single spelled key after select-all must verify the actual selection', async () => {
+  const {stream,calls} = await live();
+  await stream.next({video:true});
+  await stream.receive(commands(0,ready('all',{type:'computer.hotkey',name:'select_all'}),
+    ready('letter',{type:'computer.press',key:'A'})));
+  assert.equal(calls.at(-1).op,'type_text');
+  assert.equal(calls.at(-1).params.text,'A');
+  assert.equal(calls.at(-1).params.require_selection,true);
+  await stream.stop();
+});
+
+test('Android shortcuts require a fresh frame and keep editor Home distinct', async () => {
+  const {stream,calls} = await live();
+  for (const [i,name] of ['home','back','search','spotlight'].entries()) {
+    await stream.next({video:true});
+    const result = await stream.receive(commands(i,
+      ready('go'+i,{type:'computer.hotkey',name},i+1),
+      ready('spent'+i,{type:'computer.hotkey',name},i+1)));
+    assert.deepEqual(result.results.map(r => r.status),['succeeded','skipped']);
+  }
+  await stream.next({video:true});
+  await stream.receive(commands(4,ready('cursor',{type:'computer.press',key:'Home'},5)));
+  assert.deepEqual(calls.filter(c => c.op === 'press_key').map(c => c.params.key),
+    ['android_home','Back','Search','spotlight','Home']);
+  await stream.stop();
+});
+
 test('a typing preview cannot become input without a matching ready command', async () => {
   for (const command of [undefined, {type:'computer.press',key:'Return'}]) {
     const {stream, calls} = await setup({skydive_frame:() => video(1)});

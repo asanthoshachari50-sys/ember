@@ -282,7 +282,7 @@ export async function openSkydive(app, call, signal, task, onFailure, retainDisp
     // of a whole text command. Use the same selection and freshness checks.
     if (foreground && !keyboard && !drag && body.type === 'computer.press') {
       const text = literalPress(body);
-      if (text && (body.key == null || text === ' ')) body = {type:'computer.text', text};
+      if (text && (body.key == null || text === ' ' || edit?.replacement)) body = {type:'computer.text', text};
     }
     if (!keyboard && body.type !== 'computer.text') edit = undefined;
     if (edit?.finished && body.type !== 'computer.release') edit = undefined;
@@ -343,8 +343,16 @@ export async function openSkydive(app, call, signal, task, onFailure, retainDisp
       return result;
     }
     if (drag && body.type !== 'computer.move') throw new InvalidCommand('Expected drag motion or release');
-    if (foreground && body.type === 'computer.hotkey' && body.name === 'spotlight')
-      return execute({...source, command:'key spotlight'});
+    // Home as a system shortcut is distinct from the editor's Home key.
+    // Search only submits when Android reports an active search editor.
+    if (foreground && body.type === 'computer.hotkey') {
+      switch (body.name) {
+        case 'home': return execute({...source, command:'key android_home'});
+        case 'back': return execute({...source, command:'key Back'});
+        case 'search': return execute({...source, command:'key Search'});
+        case 'spotlight': return execute({...source, command:'key spotlight'});
+      }
+    }
     if (body.type === 'computer.ink' || body.type === 'computer.annotations.clear') {
       if (!ink) throw new InvalidCommand('No ink surface');
       const picture = pictures.get(input_video_capture_ntp_ms);

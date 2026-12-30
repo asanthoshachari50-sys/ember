@@ -29,7 +29,16 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - name: Install Android 37
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+        run: |
+          set -euo pipefail
+          sdkmanager 'cmdline-tools;latest'
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdk" --list > "$RUNNER_TEMP/packages.txt"
+          grep -E 'platforms;android-37|build-tools;37' "$RUNNER_TEMP/packages.txt" || true
+          platform=$(awk '$1 == "platforms;android-37" || $1 == "platforms;android-37.0" {print $1; exit}' "$RUNNER_TEMP/packages.txt")
+          test -n "$platform"
+          "$sdk" "$platform" 'build-tools;37.0.0'
+          ls "$ANDROID_HOME/platforms"
       - name: Build and test on the JVM
         run: ./gradlew --no-daemon assembleDebug assemblePreview testDebugUnitTest assembleDebugAndroidTest lintRelease --continue
       - name: Verify the preview package and summarize checks
@@ -60,6 +69,13 @@ jobs:
           PY
           tail -1 app/build/reports/lint-results-release.txt
           sha256sum "$apk"
+      - name: Save the verified preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ember-preview
+          path: app/build/outputs/apk/preview/app-preview.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

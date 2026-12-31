@@ -6,15 +6,16 @@
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.3.0.apk"><img src="docs/download.svg" width="288" alt="Download Ember 1.3.0 Android APK"></a><br>
-  <sub>Ember Dev 1.3.0 · 28 MB · Android 13+ · <a href="https://github.com/asanthoshachari50-sys/ember/blob/downloads/SHA256SUMS.txt">SHA-256</a></sub>
+  <a href="https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.4.0.apk"><img src="docs/download.svg" width="288" alt="Download Ember 1.4.0 Android APK"></a><br>
+  <sub>Ember 1.4.0 · Android 13+ · <a href="https://github.com/asanthoshachari50-sys/ember/blob/downloads/SHA256SUMS.txt">SHA-256</a></sub>
 </p>
 
 <p align="center">
+  <a href="https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-Dev-1.4.0.apk">Update Ember Dev</a> ·
   <a href="#get-started"><strong>Get started</strong></a> ·
   <a href="docs/screens/README.md">Screens</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="CHANGELOG.md">v1.3.0</a>
+  <a href="CHANGELOG.md">v1.4.0</a>
 </p>
 
 # About Ember
@@ -25,17 +26,19 @@ Orange [status messages](docs/screens/README.md#agent-messages) sit at the top c
 
 ## Get started
 
-You’ll need a phone running **Android 13 or later** on a 32-bit or 64-bit ARM processor and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
+You’ll need a phone running **Android 13 or later** on a 32-bit or 64-bit ARM or x86 processor and a ChatGPT account with [Skydive access](https://openai.com/index/meet-skydive/). Availability depends on your plan and region.
 
-1. [Download the Android APK](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.3.0.apk). Open **Files → Downloads → Ember-1.3.0.apk** and tap **Install**. This signed development build installs as **Ember Dev**.
+Already have **Ember Dev**? [Update Ember Dev](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-Dev-1.4.0.apk) to keep your sign-in and settings. If Android reports a package conflict, use the separate Ember installer below. [Installation help](docs/help.md#installation-and-sign-in)
+
+1. [Download the Android APK](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.4.0.apk). Open **Files → Downloads → Ember-1.4.0.apk** and tap **Install**. This signed release installs as **Ember**. You can keep Ember Dev installed.
 2. Drag the orange dot across the pouch, tap **Next** and sign in with ChatGPT.
-3. Tap **Enable app access**. Review the Android Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)**.
-4. Tap **Start** and review [**Allow app control?**](docs/screens/README.md#session-approval) Choose **Home screen**, **WhatsApp**, **WhatsApp Business**, **Messages** or **Phone** under **Start in**.
+3. Tap **Enable app access**. Review the Android Accessibility prompt for **Ember Controls** or **Ember Controls (Dev)** if updating Dev.
+4. Tap **Start** and review [**Allow app control?**](docs/screens/README.md#session-approval) Under **Start in**, choose Home, YouTube, Google Maps, Browser, WhatsApp, WhatsApp Business, Messages or Phone.
 5. Tap **Allow for this session** and review Android’s microphone and screen-sharing prompts. When Ember is listening, ask it to open a chat, type a draft or find a contact.
 
 Choosing an app opens its screen. It doesn’t send a message or place a call. [Learn how session approval works](docs/help.md#messages-and-calls).
 
-You can also tap **Try saying** to browse examples on your phone without starting a session.
+For a quick test, choose **YouTube** and say **“Search for beginner guitar lessons.”** If the orange banner asks for a text field, tap the search box and repeat the request. Tap **Try saying** on Ember’s home screen to browse more examples before sharing.
 
 ## Privacy
 

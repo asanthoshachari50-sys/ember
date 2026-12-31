@@ -26,7 +26,7 @@ node --test tests/*.test.mjs
 
 The local tests include Robolectric checks of session approval, the home screen, microphone controls, timer and agent messages. The first run downloads the Android test runtime. To inspect the rendered views, set `EMBER_TEST_SCREENSHOTS` to an absolute output directory and run `./gradlew testDebugUnitTest --tests "*SessionReviewTest" --tests "*HomeScreenTest" --tests "*AgentBannerTest" --rerun-tasks`.
 
-For device tests, use a dedicated ARM phone running Android 13 or later. Set `ANDROID_SERIAL` if multiple devices are connected.
+For device tests, use a dedicated device running Android 13 or later. Set `ANDROID_SERIAL` if multiple devices are connected.
 
 ```sh
 ./gradlew assembleDebugAndroidTest
@@ -34,6 +34,10 @@ For device tests, use a dedicated ARM phone running Android 13 or later. Set `AN
 ```
 
 The [local video benchmark](benchmark.md) runs without signing in to ChatGPT. For a live session, use an eligible account and keep sensitive information off screen.
+
+## Test an installation
+
+Run **Install published APKs** in GitHub Actions to check the downloads on clean Android 13 and 16 emulators. The workflow verifies the checksums, installs and launches both builds, and checks the upgrade from 1.3.0 when the emulator supports ARM translation. It stops at the welcome screen and does not grant microphone, screen-sharing or Accessibility access.
 
 ## Project layout
 

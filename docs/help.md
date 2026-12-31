@@ -4,9 +4,25 @@
 
 ## Installation and sign-in
 
+**Which file should I download?**
+
+| On your phone | Signed Android 13+ APK |
+| --- | --- |
+| First install or a package conflict | [Ember-1.4.0.apk](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-1.4.0.apk) |
+| Updating Ember Dev 1.3.0 or an earlier published Dev build | [Ember-Dev-1.4.0.apk](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-Dev-1.4.0.apk) |
+
+The two apps can coexist. Each stores its own settings and sign-in. End any active session before switching between them.
+
+**Android says “App not installed.”**
+
+1. Check **Settings → About phone → Android version**. Android 13 is the minimum because Ember uses the Android Accessibility input method. Check that you have enough free space to install the app.
+2. Download the full APK and open it from **Files → Downloads**. If you downloaded source code or a ZIP file, use the APK link above instead. You can [verify the file checksum](https://github.com/asanthoshachari50-sys/ember/blob/downloads/SHA256SUMS.txt).
+3. If Android mentions a conflicting package or incompatible update, keep your existing installation and use the other APK. Android requires the original signing certificate for an in-place update. Avoid uninstalling an app that contains settings you need.
+4. If a device policy or security warning blocks installation, keep the protection in place. For a managed phone, ask your administrator. If the problem persists, include your phone model, Android version, APK filename and the complete installer message in a bug report.
+
 **I installed the APK. Where is Ember?**
 
-Look for **Ember Dev** if you followed the [debug build instructions](development.md#build-the-app). If Android rejected an update, check that you built it with the same signing key as the installed copy.
+Look for **Ember** if you used the main download or **Ember Dev** if you followed the [debug build instructions](development.md#build-the-app). If Android rejected an update, check that you built it with the same signing key as the installed copy.
 
 **My account doesn’t have Skydive access.**
 
@@ -40,11 +56,11 @@ Open Android **Settings → Accessibility**. On Samsung phones, look under **Ins
 
 **Ember opens YouTube but doesn’t type my search.**
 
-1. Check **••• → About Ember** for version **1.2.1** or later. If you have 1.2.0, [install the update](../README.md#get-started) over your existing copy.
-2. Start a session. Try saying **“Open YouTube and search for beginner guitar lessons.”**
+1. Check **••• → About Ember** for version **1.4.0** or later. [Choose the matching installer](#installation-and-sign-in) for your app.
+2. Choose **Start → Start in → YouTube** and approve the session. Try saying **“Search for beginner guitar lessons.”**
 3. If YouTube opens without a cursor, tap the search box and say **“Type beginner guitar lessons.”** Ask Ember to press Search when you’re ready to submit.
 
-Ember can type only in the current app’s focused field. It won’t type into passwords, unlock the device or approve permission prompts. If you switch apps during a request, repeat it in the intended field.
+If the banner asks you to check the text and cursor, read the field before repeating the request. Ember can type only in the current app’s focused field. It won’t type into passwords, unlock the device or approve permission prompts. If you switch apps during a request, repeat it in the intended field.
 
 **My voice isn’t getting through.**
 

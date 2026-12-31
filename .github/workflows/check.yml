@@ -40,17 +40,17 @@ jobs:
           "$sdk" "$platform" 'build-tools;37.0.0'
           ls "$ANDROID_HOME/platforms"
       - name: Build and test on the JVM
-        run: ./gradlew --no-daemon assembleDebug assemblePreview testDebugUnitTest assembleDebugAndroidTest lintRelease --continue
-      - name: Verify the preview package and summarize checks
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest assembleDebugAndroidTest lintRelease assembleRelease --continue
+      - name: Verify the development package and summarize checks
         run: |
           set -euo pipefail
-          apk=app/build/outputs/apk/preview/app-preview.apk
+          apk=app/build/outputs/apk/debug/app-debug.apk
           export PATH="$ANDROID_HOME/build-tools/37.0.0:$PATH"
           zipalign -c -P 16 4 "$apk"
           apksigner verify --print-certs "$apk"
-          aapt2 dump badging "$apk" > "$RUNNER_TEMP/preview.txt"
-          grep -F "name='dev.srinivasachari.ember.preview'" "$RUNNER_TEMP/preview.txt"
-          grep -F "application-label:'Ember Preview'" "$RUNNER_TEMP/preview.txt"
+          aapt2 dump badging "$apk" > "$RUNNER_TEMP/package.txt"
+          grep -F "name='dev.srinivasachari.ember.debug'" "$RUNNER_TEMP/package.txt"
+          grep -F "application-label:'Ember Dev'" "$RUNNER_TEMP/package.txt"
           aapt2 dump permissions "$apk"
           python3 - <<'PY'
           from pathlib import Path
@@ -61,21 +61,14 @@ jobs:
           counts = {key:sum(int(t.get(key)) for t in tests) for key in ('tests','failures','errors','skipped')}
           print('Unit tests', counts)
           assert counts['tests'] and not (counts['failures'] or counts['errors'])
-          with ZipFile(build/'outputs/apk/preview/app-preview.apk') as apk:
+          with ZipFile(build/'outputs/apk/debug/app-debug.apk') as apk:
               assert apk.testzip() is None
               for f in Path('kernel/runtime/skydive').iterdir():
                   assert apk.read('assets/skydive/' + f.name) == f.read_bytes()
-              assert {p.split('/')[1] for p in apk.namelist() if p.startswith('lib/')} == {'arm64-v8a','armeabi-v7a'}
+              assert {p.split('/')[1] for p in apk.namelist() if p.startswith('lib/')} == {'arm64-v8a','armeabi-v7a','x86_64','x86'}
           PY
           tail -1 app/build/reports/lint-results-release.txt
           sha256sum "$apk"
-      - name: Save the verified preview
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ember-preview
-          path: app/build/outputs/apk/preview/app-preview.apk
-          if-no-files-found: error
-          retention-days: 7
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

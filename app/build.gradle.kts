@@ -6,7 +6,8 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
     // F-Droid requires the APK signature block to omit Play dependency metadata.
     dependenciesInfo { includeInApk = false }
-    // Package native libraries unchanged so builds match with or without the NDK.
+    // Install the matching native libraries from one self-contained APK.
+    packaging.jniLibs.useLegacyPackaging = true
     packaging.jniLibs.keepDebugSymbols += "**/*.so"
     defaultConfig {
         applicationId = "dev.srinivasachari.ember"
@@ -14,7 +15,7 @@ android {
         targetSdk = 37
         versionCode = 6
         versionName = "1.4.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets.named("main") {
@@ -43,14 +44,6 @@ android {
             if (releaseStore != null) signingConfig = signingConfigs.getByName("ember")
         }
         debug { applicationIdSuffix = ".debug" }
-        // CI previews use a runner-local key. Keep the installed Dev build and its data intact.
-        create("preview") {
-            applicationIdSuffix = ".preview"
-            versionNameSuffix = "-preview"
-            isDebuggable = false
-            signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += "release"
-        }
     }
 }
 

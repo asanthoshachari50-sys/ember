@@ -1,5 +1,13 @@
 # Ember releases
 
+## 1.4.0
+
+- Choose the signed Ember installer for a fresh installation or the Ember Dev update for an existing Dev installation. Both APKs include 32-bit and 64-bit ARM and x86 support.
+- Start directly in YouTube, Google Maps or your browser after approving the session.
+- Keep letters, spaces, punctuation and emoji together when they arrive in the same group of keystrokes. Enter stays separate from typing a draft.
+- Enter individual letters in search fields that only expose a keyboard connection. An orange hint suggests how to recover when a field rejects an edit, without repeating private text.
+- Handle Home, Back and Search shortcuts. The keyboard Home key still moves the cursor.
+
 ## 1.3.0
 
 - Review app control before each session, including when starting from the home widget or Quick Settings. Cancel to keep screen sharing and control off.

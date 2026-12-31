@@ -1,0 +1,28 @@
+<resources>
+    <style name="LiteTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#FF903F</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#121110</item>
+    </style>
+    <string name="app_name">Ember Lite</string>
+    <string name="title">Where to?</string>
+    <string name="speak">Dictate</string>
+    <string name="clear">Clear</string>
+    <string name="hint">Search for something</string>
+    <string name="draft">Write a message</string>
+    <string name="number">Phone number</string>
+    <string name="maps_hint">Place or address</string>
+    <string name="speech_error">Voice input is unavailable. You can still type below.</string>
+    <string name="no_app">No compatible app found. Check that it’s installed and enabled.</string>
+    <string name="bad_number">Enter a phone number using digits and an optional leading +.</string>
+    <string name="empty">Enter some text first.</string>
+    <string name="privacy">Dictation uses your phone’s speech service. Review the text before opening another app.</string>
+    <string name="confirm">Choose the recipient and confirm Send or Call in the other app.</string>
+    <string name="credit">Developed by Amarambedu Santhosh</string>
+    <string-array name="places">
+        <item>YouTube</item><item>Maps</item><item>Web</item><item>WhatsApp</item><item>Messages</item><item>Phone</item>
+    </string-array>
+    <string-array name="actions">
+        <item>Search YouTube</item><item>Find on Maps</item><item>Search the web</item><item>Open WhatsApp draft</item><item>Open message draft</item><item>Open dialer</item>
+    </string-array>
+</resources>

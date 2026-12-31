@@ -18,6 +18,12 @@
   <a href="CHANGELOG.md">v1.4.0</a>
 </p>
 
+## Ember Lite · Android 8 and later
+
+[**Download Ember Lite 1.0.0 APK**](https://raw.githubusercontent.com/asanthoshachari50-sys/ember/downloads/Ember-Lite-1.0.0.apk) · [How Lite works](lite/README.md)
+
+Lite requests no Android permissions and needs no account. Pick a destination, type or dictate, then review the text. You send the message or place the call yourself. Lite has no Accessibility service, remote control or screen sharing. Keep Play Protect enabled and respect any device warning.
+
 # About Ember
 
 Ember lets you control Android by talking to ChatGPT. Say **“Open my calendar”** or **“Find the search button”** and follow the pointer as Ember opens apps, taps, scrolls and types for you.

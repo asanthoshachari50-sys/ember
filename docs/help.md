@@ -4,7 +4,11 @@
 
 ## Installation and sign-in
 
-**Which file should I download?**
+**Google Play Protect blocked installation.**
+
+Keep Play Protect enabled. The full app requests powerful access to read and control other apps. [Ember Lite](../lite/README.md) is a separate, limited app that requests no Android permissions. It opens searches and drafts for you to review. It cannot control the phone or send messages automatically. If your device blocks an APK, stop the installation.
+
+**Which full app file should I download?**
 
 | On your phone | Signed Android 13+ APK |
 | --- | --- |
